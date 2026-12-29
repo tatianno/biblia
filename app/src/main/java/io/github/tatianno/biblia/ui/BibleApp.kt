@@ -2,6 +2,7 @@ package io.github.tatianno.biblia.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -14,6 +15,8 @@ import io.github.tatianno.biblia.data.preferences.ReadingSettings
 import io.github.tatianno.biblia.ui.about.AboutScreen
 import io.github.tatianno.biblia.ui.backup.BackupScreen
 import io.github.tatianno.biblia.ui.backup.BackupViewModel
+import io.github.tatianno.biblia.ui.image.VerseImageScreen
+import io.github.tatianno.biblia.ui.image.verseImageContent
 import io.github.tatianno.biblia.ui.notes.NoteEditorScreen
 import io.github.tatianno.biblia.ui.notes.NoteEditorViewModel
 import io.github.tatianno.biblia.ui.notes.NoteTarget
@@ -40,10 +43,12 @@ private object Routes {
     const val SEARCH = "search"
     const val ABOUT = "about"
     const val BACKUP = "backup"
+    const val IMAGE = "image/{$VERSES}"
     const val NOTE = "note/{$NOTE_ID}"
     const val NEW_NOTE = "new-note/{$BOOK_ID}/{$CHAPTER}/{$VERSES}"
 
     fun chapters(bookId: Int) = "chapters/$bookId"
+    fun image(verses: Set<Int>) = "image/${verses.sorted().joinToString(",")}"
     fun note(noteId: Long) = "note/$noteId"
     fun newNote(ref: ChapterRef, verses: Set<Int>) =
         "new-note/${ref.book.id}/${ref.chapter}/${verses.joinToString(",")}"
@@ -89,6 +94,9 @@ fun BibleApp(state: ReaderUiState, settings: ReadingSettings, reader: ReaderView
                     navController.navigate(Routes.newNote(ref, verses)) { launchSingleTop = true }
                 },
                 onOpenNote = ::openNote,
+                onCreateImage = { verses ->
+                    navController.navigate(Routes.image(verses)) { launchSingleTop = true }
+                },
                 onChoosePassage = {
                     navController.navigate(Routes.BOOKS) { launchSingleTop = true }
                 },
@@ -145,6 +153,24 @@ fun BibleApp(state: ReaderUiState, settings: ReadingSettings, reader: ReaderView
                 onNoFilePicker = backup::onNoFilePicker,
                 onDismiss = backup::dismiss,
                 onBack = { navController.popBackStack(Routes.STUDIES, inclusive = false) },
+            )
+        }
+        composable(Routes.IMAGE) { entry ->
+            val verses = entry.arguments?.getString(Routes.VERSES).orEmpty()
+                .split(",").map { it.toInt() }.toSet()
+            VerseImageScreen(
+                content = remember(state.current, state.verses, verses) {
+                    verseImageContent(
+                        state.current,
+                        state.verses.filter { it.verse in verses },
+                        state.translationName,
+                    )
+                },
+                template = settings.imageTemplate,
+                format = settings.imageFormat,
+                onTemplateChange = reader::setImageTemplate,
+                onFormatChange = reader::setImageFormat,
+                onBack = { navController.popBackStack(Routes.READER, inclusive = false) },
             )
         }
         composable(Routes.ABOUT) {

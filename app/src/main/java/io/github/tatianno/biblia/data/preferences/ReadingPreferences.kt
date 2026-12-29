@@ -29,6 +29,11 @@ enum class LineSpacing(val factor: Float) {
     WIDE(1.85f),
 }
 
+/** Modelos da imagem de versículo. */
+enum class ImageTemplate { PAPER, SEPIA, NIGHT, LEATHER }
+
+enum class ImageFormat { SQUARE, VERTICAL }
+
 data class ReadingSettings(
     val translationId: String = DEFAULT_TRANSLATION_ID,
     val lastBookId: Int = DEFAULT_BOOK_ID,
@@ -36,6 +41,8 @@ data class ReadingSettings(
     val fontSizeSp: Float = DEFAULT_FONT_SIZE_SP,
     val lineSpacing: LineSpacing = LineSpacing.NORMAL,
     val themeMode: ThemeMode = ThemeMode.LIGHT,
+    val imageTemplate: ImageTemplate = ImageTemplate.PAPER,
+    val imageFormat: ImageFormat = ImageFormat.SQUARE,
 ) {
     companion object {
         const val DEFAULT_TRANSLATION_ID = "blivre"
@@ -55,6 +62,8 @@ class ReadingPreferences(private val context: Context) {
         val LAST_CHAPTER = intPreferencesKey("last_chapter")
         val FONT_SIZE_SP = floatPreferencesKey("font_size_sp")
         val LINE_SPACING = stringPreferencesKey("line_spacing")
+        val IMAGE_TEMPLATE = stringPreferencesKey("image_template")
+        val IMAGE_FORMAT = stringPreferencesKey("image_format")
         val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 
@@ -73,6 +82,10 @@ class ReadingPreferences(private val context: Context) {
             lineSpacing = LineSpacing.entries.firstOrNull { it.name == prefs[Keys.LINE_SPACING] }
                 ?: LineSpacing.NORMAL,
             themeMode = themeMode,
+            imageTemplate = ImageTemplate.entries.firstOrNull { it.name == prefs[Keys.IMAGE_TEMPLATE] }
+                ?: ImageTemplate.PAPER,
+            imageFormat = ImageFormat.entries.firstOrNull { it.name == prefs[Keys.IMAGE_FORMAT] }
+                ?: ImageFormat.SQUARE,
         )
     }
 
@@ -102,6 +115,18 @@ class ReadingPreferences(private val context: Context) {
     suspend fun saveLineSpacing(lineSpacing: LineSpacing) {
         context.readingDataStore.edit { prefs ->
             prefs[Keys.LINE_SPACING] = lineSpacing.name
+        }
+    }
+
+    suspend fun saveImageTemplate(template: ImageTemplate) {
+        context.readingDataStore.edit { prefs ->
+            prefs[Keys.IMAGE_TEMPLATE] = template.name
+        }
+    }
+
+    suspend fun saveImageFormat(format: ImageFormat) {
+        context.readingDataStore.edit { prefs ->
+            prefs[Keys.IMAGE_FORMAT] = format.name
         }
     }
 

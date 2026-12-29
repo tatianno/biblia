@@ -10,6 +10,8 @@ import io.github.tatianno.biblia.data.bible.BookEntity
 import io.github.tatianno.biblia.data.bible.ChapterNavigation
 import io.github.tatianno.biblia.data.bible.ChapterRef
 import io.github.tatianno.biblia.data.bible.VerseEntity
+import io.github.tatianno.biblia.data.preferences.ImageFormat
+import io.github.tatianno.biblia.data.preferences.ImageTemplate
 import io.github.tatianno.biblia.data.preferences.LineSpacing
 import io.github.tatianno.biblia.data.preferences.ReadingPreferences
 import io.github.tatianno.biblia.data.preferences.ReadingSettings
@@ -124,6 +126,14 @@ class ReaderViewModel(
 
     fun setLineSpacing(lineSpacing: LineSpacing) {
         viewModelScope.launch { readingPreferences.saveLineSpacing(lineSpacing) }
+    }
+
+    fun setImageTemplate(template: ImageTemplate) {
+        viewModelScope.launch { readingPreferences.saveImageTemplate(template) }
+    }
+
+    fun setImageFormat(format: ImageFormat) {
+        viewModelScope.launch { readingPreferences.saveImageFormat(format) }
     }
 
     fun highlight(ref: ChapterRef, verses: Set<Int>, color: HighlightColor) {

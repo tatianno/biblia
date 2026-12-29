@@ -69,6 +69,7 @@ fun VerseActions(
     onAnnotate: () -> Unit,
     onColorClick: (HighlightColor) -> Unit,
     onCopy: () -> Unit,
+    onImage: () -> Unit,
     onClear: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -134,6 +135,7 @@ fun VerseActions(
             Row(Modifier.fillMaxWidth()) {
                 Action(R.drawable.ic_note, R.string.annotate, true, onAnnotate, Modifier.weight(1f))
                 Action(R.drawable.ic_copy, R.string.copy, true, onCopy, Modifier.weight(1f))
+                Action(R.drawable.ic_image, R.string.image, true, onImage, Modifier.weight(1f))
                 Action(
                     R.drawable.ic_erase,
                     R.string.clear_highlight,
@@ -238,6 +240,11 @@ private fun Action(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Icon(painterResource(icon), contentDescription = null)
-        Text(stringResource(label), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            stringResource(label),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

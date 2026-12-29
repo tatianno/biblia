@@ -70,7 +70,7 @@ class HighlightFlowTest {
 
         tapVerse(1)
         compose.onNodeWithText("Judas 1:1").assertExists()
-        compose.onNodeWithText("Limpar grifo").assertIsNotEnabled()
+        compose.onNodeWithText("Limpar").assertIsNotEnabled()
         tapVerse(2)
         compose.onNodeWithText("Judas 1:1–2").assertExists()
         compose.onNodeWithContentDescription("Grifar com Ouro").performClick()
@@ -83,7 +83,7 @@ class HighlightFlowTest {
         waitForHighlights(mapOf(1 to "#F3E1A0", 2 to "#C9DCEB"))
 
         tapVerse(1)
-        compose.onNodeWithText("Limpar grifo").performClick()
+        compose.onNodeWithText("Limpar").performClick()
         waitForHighlights(mapOf(2 to "#C9DCEB"))
     }
 

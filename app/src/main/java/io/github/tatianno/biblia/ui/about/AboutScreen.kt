@@ -32,6 +32,8 @@ import io.github.tatianno.biblia.ui.components.BackButton
 private const val LICENSE_URL = "https://creativecommons.org/licenses/by/3.0/br/"
 private const val TRANSLATION_URL = "https://sites.google.com/site/biblialivre/"
 private const val FILES_URL = "https://github.com/damarals/biblias"
+private const val FONT_LICENSE_URL =
+    "https://github.com/tatianno/biblia/blob/main/licenses/EBGaramond-OFL.txt"
 private const val CODE_URL = "https://github.com/tatianno/biblia"
 
 @Composable
@@ -83,6 +85,10 @@ fun AboutScreen(onBack: () -> Unit) {
                 Link(R.string.about_text_source, TRANSLATION_URL)
                 Paragraph(R.string.about_text_changes)
                 Link(R.string.about_text_files, FILES_URL)
+
+                Heading(R.string.about_font_title)
+                Paragraph(R.string.about_font)
+                Link(R.string.about_font_license, FONT_LICENSE_URL)
 
                 Heading(R.string.about_data_title)
                 Paragraph(R.string.about_data)

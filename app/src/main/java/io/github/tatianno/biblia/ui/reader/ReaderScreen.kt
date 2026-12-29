@@ -80,6 +80,7 @@ fun ReaderScreen(
     onOpenStudies: () -> Unit,
     onNewNote: (ChapterRef, Set<Int>) -> Unit,
     onOpenNote: (Long) -> Unit,
+    onCreateImage: (Set<Int>) -> Unit,
     onChoosePassage: () -> Unit,
     onOpenChapter: (ChapterRef) -> Unit,
     onHighlight: (ChapterRef, Set<Int>, HighlightColor) -> Unit,
@@ -204,6 +205,8 @@ fun ReaderScreen(
                     )
                     selection = emptySet()
                 },
+                // A seleção continua, para quem quiser voltar e mudar o trecho.
+                onImage = { onCreateImage(selection) },
                 onClear = {
                     onClearHighlight(current, selection)
                     selection = emptySet()

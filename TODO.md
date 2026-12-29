@@ -116,4 +116,5 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [ ] Favoritos / marcadores rápidos
 - [ ] Tags/categorias para anotações
 - [ ] Filtro por livro em Meus Estudos
+- [x] Compartilhar versículo(s) como imagem, com quatro modelos (`design/modelos-versiculo.svg`)
 - [ ] Compartilhar versículo(s) como texto formatado
