@@ -2,7 +2,7 @@
 
 Aplicativo Android de leitura e estudo da Bíblia, 100% offline e sem permissões especiais.
 
-**Status:** em desenvolvimento. Já é possível escolher livro e capítulo, ler, reabrir na última leitura, grifar, copiar e anotar versículos, buscar por palavras e ajustar tema, letra e espaço entre linhas. Veja o [TODO.md](TODO.md) e o [DESIGN.md](DESIGN.md).
+**Status:** em desenvolvimento. Já é possível escolher livro e capítulo, ler, reabrir na última leitura, grifar, copiar e anotar versículos, buscar por palavras, ajustar tema, letra e espaço entre linhas, e exportar ou importar grifos e anotações em um arquivo JSON. Veja o [TODO.md](TODO.md) e o [DESIGN.md](DESIGN.md).
 
 ## Tecnologias
 

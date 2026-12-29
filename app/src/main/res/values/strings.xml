@@ -73,9 +73,36 @@
     <string name="about_text_changes">Neste aplicativo, o texto teve apenas espaços corrigidos e os versículos 2 e 3 de Salmos 46, que vinham juntos, separados.</string>
     <string name="about_text_files">Arquivos obtidos do projeto damarals/biblias</string>
     <string name="about_data_title">Seus dados</string>
-    <string name="about_data">O aplicativo não pede permissões e não acessa a internet. Grifos e anotações ficam no aparelho e podem entrar no backup automático do Android, se ele estiver ativado.</string>
+    <string name="about_data">O aplicativo não pede permissões e não acessa a internet. Grifos e anotações ficam no aparelho e podem entrar no backup automático do Android, se ele estiver ativado. Em Meus estudos, você também pode salvar uma cópia em arquivo.</string>
     <string name="about_code_title">Código</string>
     <string name="about_code">Código do aplicativo no GitHub</string>
+    <string name="backup">Backup</string>
+    <string name="backup_export_title">Exportar</string>
+    <string name="backup_export_text">Salva todos os grifos e anotações em um arquivo. Para não perdê-lo com o aparelho, guarde uma cópia em outro lugar, como o Google Drive ou o computador.</string>
+    <string name="backup_no_password">O arquivo não tem senha: quem o abrir pode ler suas anotações.</string>
+    <string name="backup_now">Você tem %1$s.</string>
+    <string name="backup_nothing">Ainda não há grifos nem anotações para exportar.</string>
+    <string name="backup_export">Exportar para arquivo</string>
+    <string name="backup_import_title">Importar</string>
+    <string name="backup_import_text">Junta um backup ao que já está no aplicativo. Nada é apagado: se o mesmo versículo ou anotação estiver nos dois, fica a versão mais recente.</string>
+    <string name="backup_import">Escolher arquivo</string>
+    <string name="backup_exported">Backup salvo</string>
+    <string name="backup_confirm_title">Importar este backup?</string>
+    <string name="backup_confirm">Importar</string>
+    <string name="backup_preview">Feito em %1$s, com %2$s.</string>
+    <string name="backup_imported">Backup importado</string>
+    <string name="backup_added">Adicionados: %1$s.</string>
+    <string name="backup_updated">Atualizados: %1$s.</string>
+    <string name="backup_nothing_new">Tudo o que está no arquivo já estava no aplicativo.</string>
+    <string name="backup_failed">Não foi possível concluir</string>
+    <string name="backup_error_write">O arquivo não pôde ser salvo. Tente de novo ou escolha outro lugar.</string>
+    <string name="backup_error_read">O arquivo não pôde ser lido. Seus grifos e anotações continuam como estavam.</string>
+    <string name="backup_error_invalid">Este arquivo não é um backup do aplicativo, ou está danificado.</string>
+    <string name="backup_error_newer">Este backup foi feito por uma versão mais nova do aplicativo. Atualize o aplicativo e tente de novo.</string>
+    <string name="backup_error_empty">O arquivo não tem grifos nem anotações que possam ser importados.</string>
+    <string name="backup_error_no_picker">Este aparelho não tem um aplicativo para escolher arquivos.</string>
+    <string name="two_items">%1$s e %2$s</string>
+    <string name="ok">OK</string>
     <plurals name="verses_found">
         <item quantity="one">%s versículo</item>
         <item quantity="many">%s versículos</item>
@@ -85,5 +112,20 @@
         <item quantity="one">%d capítulo</item>
         <item quantity="many">%d capítulos</item>
         <item quantity="other">%d capítulos</item>
+    </plurals>
+    <plurals name="highlighted_verses">
+        <item quantity="one">%d versículo grifado</item>
+        <item quantity="many">%d versículos grifados</item>
+        <item quantity="other">%d versículos grifados</item>
+    </plurals>
+    <plurals name="notes_count">
+        <item quantity="one">%d anotação</item>
+        <item quantity="many">%d anotações</item>
+        <item quantity="other">%d anotações</item>
+    </plurals>
+    <plurals name="backup_skipped">
+        <item quantity="one">%d item do arquivo não pôde ser lido e ficará de fora.</item>
+        <item quantity="many">%d itens do arquivo não puderam ser lidos e ficarão de fora.</item>
+        <item quantity="other">%d itens do arquivo não puderam ser lidos e ficarão de fora.</item>
     </plurals>
 </resources>

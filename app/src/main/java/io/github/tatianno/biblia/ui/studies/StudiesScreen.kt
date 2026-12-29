@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -58,6 +59,7 @@ fun StudiesScreen(
     onBack: () -> Unit,
     onOpenPassage: (ChapterRef, Int) -> Unit,
     onOpenNote: (Long) -> Unit,
+    onBackup: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var color by rememberSaveable { mutableStateOf<HighlightColor?>(null) }
@@ -71,9 +73,12 @@ fun StudiesScreen(
             BackButton(onBack)
             Text(
                 stringResource(R.string.studies_title),
-                Modifier.padding(start = 4.dp),
+                Modifier
+                    .weight(1f)
+                    .padding(start = 4.dp),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
             )
+            TextButton(onBackup) { Text(stringResource(R.string.backup)) }
         }
         PrimaryTabRow(tab, containerColor = MaterialTheme.colorScheme.background) {
             Tabs.forEachIndexed { index, label ->

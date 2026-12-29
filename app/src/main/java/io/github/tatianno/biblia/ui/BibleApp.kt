@@ -12,6 +12,8 @@ import androidx.navigation.navArgument
 import io.github.tatianno.biblia.data.bible.ChapterRef
 import io.github.tatianno.biblia.data.preferences.ReadingSettings
 import io.github.tatianno.biblia.ui.about.AboutScreen
+import io.github.tatianno.biblia.ui.backup.BackupScreen
+import io.github.tatianno.biblia.ui.backup.BackupViewModel
 import io.github.tatianno.biblia.ui.notes.NoteEditorScreen
 import io.github.tatianno.biblia.ui.notes.NoteEditorViewModel
 import io.github.tatianno.biblia.ui.notes.NoteTarget
@@ -37,6 +39,7 @@ private object Routes {
     const val STUDIES = "studies"
     const val SEARCH = "search"
     const val ABOUT = "about"
+    const val BACKUP = "backup"
     const val NOTE = "note/{$NOTE_ID}"
     const val NEW_NOTE = "new-note/{$BOOK_ID}/{$CHAPTER}/{$VERSES}"
 
@@ -126,6 +129,22 @@ fun BibleApp(state: ReaderUiState, settings: ReadingSettings, reader: ReaderView
                 onBack = { navController.popBackStack(Routes.READER, inclusive = false) },
                 onOpenPassage = { ref, verse -> openInReader(ref, verse) },
                 onOpenNote = ::openNote,
+                onBackup = { navController.navigate(Routes.BACKUP) { launchSingleTop = true } },
+            )
+        }
+        composable(Routes.BACKUP) {
+            val backup: BackupViewModel = viewModel(factory = BackupViewModel.Factory)
+            val counts by backup.counts.collectAsStateWithLifecycle()
+            val status by backup.status.collectAsStateWithLifecycle()
+            BackupScreen(
+                counts = counts,
+                status = status,
+                onExport = backup::export,
+                onRead = backup::read,
+                onImport = backup::import,
+                onNoFilePicker = backup::onNoFilePicker,
+                onDismiss = backup::dismiss,
+                onBack = { navController.popBackStack(Routes.STUDIES, inclusive = false) },
             )
         }
         composable(Routes.ABOUT) {

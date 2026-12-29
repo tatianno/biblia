@@ -112,7 +112,7 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 ## Backlog (Pós-MVP)
 - [ ] Adicionar segunda tradução de domínio público (ex.: `TB` — Tradução Brasileira) e seletor de versão
 - [ ] Grifo parcial dentro do versículo (`start_offset` / `end_offset`)
-- [ ] Exportar e importar backup de grifos e anotações em JSON via *Storage Access Framework* (continua sem permissões especiais)
+- [x] Exportar e importar backup de grifos e anotações em JSON via *Storage Access Framework* (continua sem permissões especiais)
 - [ ] Favoritos / marcadores rápidos
 - [ ] Tags/categorias para anotações
 - [ ] Filtro por livro em Meus Estudos

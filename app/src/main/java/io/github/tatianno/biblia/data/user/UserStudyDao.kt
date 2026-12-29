@@ -6,6 +6,9 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import io.github.tatianno.biblia.data.backup.Backup
+import io.github.tatianno.biblia.data.backup.RestorePlan
+import io.github.tatianno.biblia.data.backup.planRestore
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -109,5 +112,28 @@ interface UserStudyDao {
             insertNoteLinks(links.map { it.copy(noteId = noteId) })
         }
         return noteId
+    }
+
+    // === Backup ===
+
+    @Query("SELECT * FROM highlights ORDER BY id")
+    suspend fun getAllHighlights(): List<HighlightEntity>
+
+    @Transaction
+    @Query("SELECT * FROM notes ORDER BY id")
+    suspend fun getAllNotes(): List<NoteWithLinks>
+
+    @Transaction
+    suspend fun createBackup(createdAt: Long): Backup =
+        Backup(createdAt, getAllHighlights(), getAllNotes())
+
+    /** Tudo entra de uma vez: se algo falhar, os dados ficam como estavam. */
+    @Transaction
+    suspend fun restore(backup: Backup): RestorePlan {
+        val plan = planRestore(getAllHighlights(), getAllNotes(), backup)
+        insertHighlights(plan.newHighlights)
+        plan.updatedHighlights.forEach { updateHighlight(it) }
+        (plan.newNotes + plan.updatedNotes).forEach { saveNoteWithLinks(it.note, it.links) }
+        return plan
     }
 }
