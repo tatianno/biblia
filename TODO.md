@@ -9,7 +9,7 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 ### Ambiente e projeto
 - [x] Instalar Android Studio (`/usr/local/android-studio`) e SDK (`android-37.0`, `build-tools 36.0.0`, `platform-tools`, emulador)
 - [x] Criar projeto base Android (Kotlin, Jetpack Compose, Material 3, `minSdk = 24`, `targetSdk = 37`, zero permissões no `AndroidManifest.xml`)
-- [ ] Confirmar primeiro Gradle Sync e execução do app no emulador ou celular físico
+- [x] Confirmar primeiro Gradle Sync e execução do app no emulador ou celular físico
 - [x] Inicializar repositório Git (`git init` + commit inicial)
 - [x] Definir `applicationId` / `namespace` definitivo: `io.github.tatianno.biblia`
 
@@ -76,11 +76,11 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 ## Fase 3 — Execução (Implementação do MVP)
 
 ### Marco 1 — Leitura básica
-- [ ] Implementar `BibleDatabase` carregando `bible.db` corretamente no app
-- [ ] Tela de **Seletor de Livro e Capítulo** (AT / NT)
-- [ ] Tela do **Leitor** exibindo o capítulo com `AnnotatedString` (número sobrescrito + texto)
-- [ ] Navegação para capítulo anterior e próximo
-- [ ] Persistir e restaurar **último livro/capítulo lido**
+- [x] Implementar `BibleDatabase` carregando `bible.db` corretamente no app
+- [x] Tela de **Seletor de Livro e Capítulo** (AT / NT)
+- [x] Tela do **Leitor** exibindo o capítulo com `AnnotatedString` (número sobrescrito + texto)
+- [x] Navegação para capítulo anterior e próximo
+- [x] Persistir e restaurar **último livro/capítulo lido**
 
 ### Marco 2 — Grifos
 - [ ] Seleção de versículo(s) no leitor

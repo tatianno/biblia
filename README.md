@@ -2,16 +2,18 @@
 
 Aplicativo Android de leitura e estudo da Bíblia, 100% offline e sem permissões especiais.
 
-**Status:** em desenvolvimento. A base de dados e o tema estão prontos; as telas ainda não foram implementadas. Veja o [TODO.md](TODO.md) e o [DESIGN.md](DESIGN.md).
+**Status:** em desenvolvimento. Já é possível escolher livro e capítulo, ler e reabrir na última leitura. Grifos, anotações, busca e ajustes ainda não foram implementados. Veja o [TODO.md](TODO.md) e o [DESIGN.md](DESIGN.md).
 
 ## Tecnologias
 
 Kotlin, Jetpack Compose, Material 3 e Room (SQLite com busca FTS4). `minSdk` 24.
 
-## Compilar
+## Compilar e testar
 
 ```bash
 ./gradlew assembleDebug
+./gradlew testDebugUnitTest
+./gradlew connectedDebugAndroidTest   # com emulador ou celular conectado
 ```
 
 O banco `bible.db` já acompanha o projeto. Para gerá-lo novamente, veja [data-pipeline/README.md](data-pipeline/README.md).
