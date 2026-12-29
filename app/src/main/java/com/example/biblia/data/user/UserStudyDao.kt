@@ -1,0 +1,102 @@
+package com.example.biblia.data.user
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface UserStudyDao {
+
+    // === Grifos ===
+
+    @Query(
+        """
+        SELECT * FROM highlights
+        WHERE book_id = :bookId AND chapter = :chapter
+        ORDER BY verse, id
+        """,
+    )
+    fun observeChapterHighlights(bookId: Int, chapter: Int): Flow<List<HighlightEntity>>
+
+    @Query("SELECT * FROM highlights ORDER BY updated_at DESC")
+    fun observeAllHighlights(): Flow<List<HighlightEntity>>
+
+    @Query("SELECT * FROM highlights WHERE color_hex = :colorHex ORDER BY updated_at DESC")
+    fun observeHighlightsByColor(colorHex: String): Flow<List<HighlightEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertHighlight(highlight: HighlightEntity): Long
+
+    @Update
+    suspend fun updateHighlight(highlight: HighlightEntity)
+
+    @Query(
+        """
+        DELETE FROM highlights
+        WHERE book_id = :bookId
+          AND chapter = :chapter
+          AND verse = :verse
+          AND start_offset IS NULL
+          AND end_offset IS NULL
+        """,
+    )
+    suspend fun deleteVerseHighlight(bookId: Int, chapter: Int, verse: Int)
+
+    @Query("DELETE FROM highlights WHERE id = :id")
+    suspend fun deleteHighlightById(id: Long)
+
+    // === Anotações ===
+
+    @Transaction
+    @Query("SELECT * FROM notes ORDER BY updated_at DESC")
+    fun observeAllNotes(): Flow<List<NoteWithLinks>>
+
+    @Transaction
+    @Query(
+        """
+        SELECT DISTINCT n.* FROM notes n
+        INNER JOIN note_links l ON l.note_id = n.id
+        WHERE l.book_id = :bookId AND l.chapter = :chapter
+        ORDER BY l.verse_start, n.updated_at DESC
+        """,
+    )
+    fun observeChapterNotes(bookId: Int, chapter: Int): Flow<List<NoteWithLinks>>
+
+    @Transaction
+    @Query("SELECT * FROM notes WHERE id = :noteId LIMIT 1")
+    suspend fun getNoteById(noteId: Long): NoteWithLinks?
+
+    @Insert
+    suspend fun insertNote(note: NoteEntity): Long
+
+    @Update
+    suspend fun updateNote(note: NoteEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertNoteLinks(links: List<NoteLinkEntity>)
+
+    @Query("DELETE FROM note_links WHERE note_id = :noteId")
+    suspend fun deleteLinksForNote(noteId: Long)
+
+    @Query("DELETE FROM notes WHERE id = :noteId")
+    suspend fun deleteNoteById(noteId: Long)
+
+    @Transaction
+    suspend fun saveNoteWithLinks(note: NoteEntity, links: List<NoteLinkEntity>): Long {
+        val noteId = if (note.id == 0L) {
+            insertNote(note)
+        } else {
+            updateNote(note)
+            deleteLinksForNote(note.id)
+            note.id
+        }
+        if (links.isNotEmpty()) {
+            insertNoteLinks(links.map { it.copy(noteId = noteId) })
+        }
+        return noteId
+    }
+}
