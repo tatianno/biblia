@@ -43,15 +43,7 @@ class MainActivity : ComponentActivity() {
                                 .fillMaxSize()
                                 .background(MaterialTheme.colorScheme.background),
                         ) {
-                            state?.let {
-                                BibleApp(
-                                    state = it,
-                                    fontSizeSp = reading.fontSizeSp,
-                                    onOpenChapter = viewModel::open,
-                                    onHighlight = viewModel::highlight,
-                                    onClearHighlight = viewModel::clearHighlight,
-                                )
-                            }
+                            state?.let { BibleApp(it, reading.fontSizeSp, viewModel) }
                         }
                     }
                 }

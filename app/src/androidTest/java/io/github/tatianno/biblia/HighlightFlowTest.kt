@@ -107,14 +107,19 @@ class HighlightFlowTest {
         compose.waitUntilAtLeastOneExists(hasText("Judas, servo", substring = true), 10_000)
         tapVerse(2)
         compose.onNodeWithText("Copiar").performClick()
-        compose.waitForIdle()
-        compose.activityRule.scenario.onActivity {
-            val clip = it.getSystemService(ClipboardManager::class.java).primaryClip
-            assertEquals(
-                "Misericórdia a vós, e a paz e o amor vos sejam multiplicados.\nJudas 1:2 (Bíblia Livre)",
-                clip?.getItemAt(0)?.text.toString(),
-            )
+        // O Android só entrega a área de transferência a quem está com o foco da janela.
+        var copied: String? = null
+        compose.waitUntil(10_000) {
+            compose.activityRule.scenario.onActivity {
+                copied = it.getSystemService(ClipboardManager::class.java)
+                    .primaryClip?.getItemAt(0)?.text?.toString()
+            }
+            copied != null
         }
+        assertEquals(
+            "Misericórdia a vós, e a paz e o amor vos sejam multiplicados.\nJudas 1:2 (Bíblia Livre)",
+            copied,
+        )
     }
 
     private companion object {

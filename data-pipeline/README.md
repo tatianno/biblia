@@ -20,3 +20,6 @@ Para incluir novas traduções depois, basta copiar outra pasta canônica para `
 - `books` — os 66 livros canônicos (`id`, `code`, `name`, `abbrev`, `testament`, `chapters_count`).
 - `verses` — versículos com chave única `(translation_id, book_id, chapter, verse)`.
 - `verses_fts` — tabela virtual **FTS4** (`content='verses'`, `tokenize=unicode61`) compatível com Android API 24+ e Room `@Fts4`.
+
+## Ao mudar o conteúdo
+Aumente `SCHEMA_VERSION` em `build_bible_db.py` e a `version` de `BibleDatabase.kt` juntos. Sem isso, quem já tem o app continua com o banco antigo.

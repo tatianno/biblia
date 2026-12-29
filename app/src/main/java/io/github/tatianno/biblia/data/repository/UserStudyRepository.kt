@@ -1,5 +1,6 @@
 package io.github.tatianno.biblia.data.repository
 
+import io.github.tatianno.biblia.data.bible.groupConsecutive
 import io.github.tatianno.biblia.data.user.HighlightEntity
 import io.github.tatianno.biblia.data.user.NoteEntity
 import io.github.tatianno.biblia.data.user.NoteLinkEntity
@@ -64,8 +65,7 @@ class UserStudyRepository(private val userStudyDao: UserStudyDao) {
         body: String,
         bookId: Int,
         chapter: Int,
-        verseStart: Int,
-        verseEnd: Int = verseStart,
+        verses: Collection<Int>,
     ): Long {
         val now = System.currentTimeMillis()
         val existingCreatedAt = if (id != 0L) userStudyDao.getNoteById(id)?.note?.createdAt else null
@@ -76,14 +76,16 @@ class UserStudyRepository(private val userStudyDao: UserStudyDao) {
             createdAt = existingCreatedAt ?: now,
             updatedAt = now,
         )
-        val link = NoteLinkEntity(
-            noteId = id,
-            bookId = bookId,
-            chapter = chapter,
-            verseStart = minOf(verseStart, verseEnd),
-            verseEnd = maxOf(verseStart, verseEnd),
-        )
-        return userStudyDao.saveNoteWithLinks(note, listOf(link))
+        val links = groupConsecutive(verses).map {
+            NoteLinkEntity(
+                noteId = id,
+                bookId = bookId,
+                chapter = chapter,
+                verseStart = it.first,
+                verseEnd = it.last,
+            )
+        }
+        return userStudyDao.saveNoteWithLinks(note, links)
     }
 
     suspend fun deleteNoteById(noteId: Long) {

@@ -69,7 +69,7 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 
 ### Decisões de escopo antes de codar a UI
 - [x] Grifo no MVP: **versículo inteiro** (mantendo `start_offset`/`end_offset` no banco para evoluir depois para trecho/palavra)
-- [ ] Nota no MVP: vinculada a **um versículo ou intervalo contínuo** no mesmo capítulo
+- [x] Nota no MVP: vinculada a **um ou mais versículos** do mesmo capítulo, seguidos ou não
 
 ---
 
@@ -89,9 +89,9 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [x] Remoção e troca de cor do grifo
 
 ### Marco 3 — Anotações
-- [ ] Criar/editar/excluir anotação a partir de versículo(s) selecionado(s)
-- [ ] Indicador visual no leitor para versículos com nota + abertura rápida ao tocar
-- [ ] Tela **Meus Estudos** listando grifos e anotações com filtro por cor/livro e atalho para a passagem
+- [x] Criar/editar/excluir anotação a partir de versículo(s) selecionado(s)
+- [x] Indicador visual no leitor para versículos com nota + abertura rápida ao tocar
+- [x] Tela **Meus Estudos** listando grifos e anotações com filtro por cor e atalho para a passagem
 
 ### Marco 4 — Busca textual
 - [ ] Tela de **Busca** usando `verses_fts` (ignora acentos e maiúsculas/minúsculas)
@@ -113,4 +113,5 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [ ] Exportar e importar backup de grifos e anotações em JSON via *Storage Access Framework* (continua sem permissões especiais)
 - [ ] Favoritos / marcadores rápidos
 - [ ] Tags/categorias para anotações
+- [ ] Filtro por livro em Meus Estudos
 - [ ] Compartilhar versículo(s) como texto formatado

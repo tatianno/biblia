@@ -8,19 +8,11 @@ import android.widget.Toast
 import io.github.tatianno.biblia.R
 import io.github.tatianno.biblia.data.bible.ChapterRef
 import io.github.tatianno.biblia.data.bible.VerseEntity
+import io.github.tatianno.biblia.data.bible.groupConsecutive
 
 /** Ex.: "João 3:16", "João 3:16–18" ou "João 3:16–18, 21". */
 fun formatReference(ref: ChapterRef, verses: Set<Int>): String {
-    val groups = mutableListOf<IntRange>()
-    for (verse in verses.sorted()) {
-        val last = groups.lastOrNull()
-        if (last != null && verse == last.last + 1) {
-            groups[groups.lastIndex] = last.first..verse
-        } else {
-            groups += verse..verse
-        }
-    }
-    val numbers = groups.joinToString(", ") {
+    val numbers = groupConsecutive(verses).joinToString(", ") {
         if (it.first == it.last) "${it.first}" else "${it.first}–${it.last}"
     }
     return "${ref.book.name} ${ref.chapter}:$numbers"

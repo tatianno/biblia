@@ -15,17 +15,20 @@ import androidx.compose.ui.unit.em
 import io.github.tatianno.biblia.data.bible.VerseEntity
 
 private const val NO_BREAK_SPACE = '\u00A0'
+private const val NOTE_MARK = '•'
 
 /** Texto corrido do capítulo e o trecho que cada versículo ocupa nele. */
 class ChapterText(val text: AnnotatedString, val ranges: Map<Int, TextRange>)
 
 /**
  * Monta o capítulo em texto corrido, com o número de cada versículo sobrescrito.
+ * Um ponto ao lado do número marca onde começa uma anotação.
  * Cada versículo é um link, o que o torna tocável também por leitores de tela e teclado.
  */
 fun buildChapterText(
     verses: List<VerseEntity>,
     numberColor: Color,
+    notedVerses: Set<Int> = emptySet(),
     onVerseClick: (Int) -> Unit = {},
 ): ChapterText {
     val numberStyle = SpanStyle(
@@ -51,6 +54,7 @@ fun buildChapterText(
                 // O espaço rígido impede que o número fique sozinho no fim da linha.
                 withStyle(numberStyle) {
                     append(verse.verse.toString())
+                    if (verse.verse in notedVerses) append(NOTE_MARK)
                     append(NO_BREAK_SPACE)
                 }
                 append(verse.text)

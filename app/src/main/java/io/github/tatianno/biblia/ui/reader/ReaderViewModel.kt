@@ -14,10 +14,13 @@ import io.github.tatianno.biblia.data.preferences.ReadingPreferences
 import io.github.tatianno.biblia.data.preferences.ReadingSettings
 import io.github.tatianno.biblia.data.repository.BibleRepository
 import io.github.tatianno.biblia.data.repository.UserStudyRepository
+import io.github.tatianno.biblia.data.user.NoteWithLinks
 import io.github.tatianno.biblia.ui.theme.HighlightColor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -35,7 +38,11 @@ data class ReaderUiState(
     val next: ChapterRef?,
     val translationName: String,
     val highlights: Map<Int, HighlightColor>,
+    val notes: List<NoteWithLinks>,
 )
+
+/** Versículo a mostrar assim que o capítulo dele abrir. */
+data class VerseTarget(val ref: ChapterRef, val verse: Int)
 
 /**
  * A posição de leitura salva nas preferências é a única fonte da verdade: abrir um
@@ -75,22 +82,34 @@ class ReaderViewModel(
             translationName = bibleRepository.observeTranslations().first()
                 .firstOrNull { it.id == translationId }?.name.orEmpty(),
             highlights = emptyMap(),
+            notes = emptyList(),
         )
-        // Texto e grifos saem juntos: um capítulo nunca aparece com os grifos de outro.
-        userStudyRepository.observeChapterHighlights(current.book.id, current.chapter)
-            .map { highlights ->
-                chapterState.copy(
-                    highlights = highlights.associate {
-                        it.verse to HighlightColor.fromHex(it.colorHex)
-                    },
-                )
-            }
+        // Texto, grifos e notas saem juntos: um capítulo nunca aparece com os de outro.
+        combine(
+            userStudyRepository.observeChapterHighlights(current.book.id, current.chapter),
+            userStudyRepository.observeChapterNotes(current.book.id, current.chapter),
+        ) { highlights, notes ->
+            chapterState.copy(
+                highlights = highlights.associate {
+                    it.verse to HighlightColor.fromHex(it.colorHex)
+                },
+                notes = notes,
+            )
+        }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun open(ref: ChapterRef) {
+    private val _verseTarget = MutableStateFlow<VerseTarget?>(null)
+    val verseTarget: StateFlow<VerseTarget?> = _verseTarget.asStateFlow()
+
+    fun open(ref: ChapterRef, verse: Int? = null) {
+        _verseTarget.value = verse?.let { VerseTarget(ref, it) }
         viewModelScope.launch {
             readingPreferences.saveLastLocation(ref.book.id, ref.chapter)
         }
+    }
+
+    fun onVerseShown() {
+        _verseTarget.value = null
     }
 
     fun highlight(ref: ChapterRef, verses: Set<Int>, color: HighlightColor) {

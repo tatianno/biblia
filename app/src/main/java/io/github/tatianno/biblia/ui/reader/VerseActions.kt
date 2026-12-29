@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,8 +37,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -44,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tatianno.biblia.R
+import io.github.tatianno.biblia.data.user.NoteWithLinks
 import io.github.tatianno.biblia.ui.theme.BibliaThemeTokens
 import io.github.tatianno.biblia.ui.theme.HighlightColor
 
@@ -55,11 +58,15 @@ private val CompactHeight = 480.dp
  * em outros versículos com ele aberto.
  *
  * @param selectedColors cores presentes na seleção; `null` indica versículo sem grifo.
+ * @param notes anotações que tocam algum dos versículos selecionados.
  */
 @Composable
 fun VerseActions(
     reference: String,
     selectedColors: Set<HighlightColor?>,
+    notes: List<NoteWithLinks>,
+    onNoteClick: (Long) -> Unit,
+    onAnnotate: () -> Unit,
     onColorClick: (HighlightColor) -> Unit,
     onCopy: () -> Unit,
     onClear: () -> Unit,
@@ -99,6 +106,16 @@ fun VerseActions(
                     )
                 }
             }
+            if (notes.isNotEmpty()) {
+                Column(
+                    Modifier
+                        .heightIn(max = if (compact) 48.dp else 108.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = 8.dp),
+                ) {
+                    notes.forEach { NoteRow(it) { onNoteClick(it.note.id) } }
+                }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 HighlightColor.entries.forEach { color ->
                     ColorOption(
@@ -115,6 +132,7 @@ fun VerseActions(
                 color = MaterialTheme.colorScheme.outline,
             )
             Row(Modifier.fillMaxWidth()) {
+                Action(R.drawable.ic_note, R.string.annotate, true, onAnnotate, Modifier.weight(1f))
                 Action(R.drawable.ic_copy, R.string.copy, true, onCopy, Modifier.weight(1f))
                 Action(
                     R.drawable.ic_erase,
@@ -125,6 +143,37 @@ fun VerseActions(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun NoteRow(note: NoteWithLinks, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(
+                onClickLabel = stringResource(R.string.open_note),
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painterResource(R.drawable.ic_note),
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            note.note.title ?: note.note.body,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+        )
     }
 }
 

@@ -82,4 +82,8 @@ data class NoteWithLinks(
         entityColumn = "note_id",
     )
     val links: List<NoteLinkEntity>,
-)
+) {
+    /** Uma nota pertence a um só capítulo, mas pode cobrir trechos separados dele. */
+    val verses: Set<Int>
+        get() = links.flatMap { it.verseStart..it.verseEnd }.toSet()
+}

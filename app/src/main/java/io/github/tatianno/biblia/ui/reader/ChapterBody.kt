@@ -11,24 +11,28 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tatianno.biblia.data.bible.VerseEntity
+import io.github.tatianno.biblia.ui.components.drawHighlight
+import io.github.tatianno.biblia.ui.components.lineRects
 import io.github.tatianno.biblia.ui.theme.BibliaThemeTokens
 import io.github.tatianno.biblia.ui.theme.HighlightColor
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 
 private const val LINE_HEIGHT_FACTOR = 1.6f
 
@@ -37,8 +41,11 @@ private const val LINE_HEIGHT_FACTOR = 1.6f
 fun ChapterBody(
     verses: List<VerseEntity>,
     highlights: Map<Int, HighlightColor>,
+    notedVerses: Set<Int>,
     selection: Set<Int>,
     verseInView: Int?,
+    verseToShow: Int?,
+    onVerseShown: () -> Unit,
     fontSizeSp: Float,
     onVerseClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -46,10 +53,11 @@ fun ChapterBody(
     val numberColor = MaterialTheme.colorScheme.primary
     val extras = BibliaThemeTokens.extras
     val currentOnVerseClick by rememberUpdatedState(onVerseClick)
-    val chapter = remember(verses, numberColor) {
-        buildChapterText(verses, numberColor) { currentOnVerseClick(it) }
+    val chapter = remember(verses, numberColor, notedVerses) {
+        buildChapterText(verses, numberColor, notedVerses) { currentOnVerseClick(it) }
     }
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val density = LocalDensity.current
     val viewRequester = remember { BringIntoViewRequester() }
 
     // As ações cobrem parte da tela; o versículo tocado continua à vista.
@@ -63,6 +71,20 @@ fun ChapterBody(
         )
     }
 
+    // Vindo de outra tela, a passagem aparece com espaço para ler o que vem depois.
+    LaunchedEffect(verseToShow) {
+        val range = chapter.ranges[verseToShow] ?: return@LaunchedEffect
+        val result = snapshotFlow { layout }.filterNotNull().first()
+        withFrameNanos { }
+        val top = result.getLineTop(result.getLineForOffset(range.start))
+        with(density) {
+            viewRequester.bringIntoView(
+                Rect(0f, top - 24.dp.toPx(), 1f, top + 320.dp.toPx()),
+            )
+        }
+        onVerseShown()
+    }
+
     Text(
         text = chapter.text,
         modifier = modifier
@@ -70,19 +92,8 @@ fun ChapterBody(
             .drawBehind {
                 val result = layout ?: return@drawBehind
                 val fontPx = fontSizeSp.sp.toPx()
-                val padding = 3.dp.toPx()
-                fun paint(range: TextRange, color: Color) = result.lineRects(range).forEach { line ->
-                    val top = line.baseline - fontPx * 1.02f
-                    drawRoundRect(
-                        color,
-                        Offset(line.left - padding, top),
-                        Size(
-                            line.right - line.left + 2 * padding,
-                            fontPx * 1.4f,
-                        ),
-                        CornerRadius(padding),
-                    )
-                }
+                fun paint(range: TextRange, color: Color) =
+                    result.lineRects(range).forEach { drawHighlight(it, fontPx, color) }
                 highlights.forEach { (verse, color) ->
                     chapter.ranges[verse]?.let { paint(it, color.colorFor(extras.isDark)) }
                 }
@@ -112,29 +123,4 @@ fun ChapterBody(
         ),
         onTextLayout = { layout = it },
     )
-}
-
-private class LineRect(
-    val left: Float,
-    val right: Float,
-    val top: Float,
-    val bottom: Float,
-    val baseline: Float,
-)
-
-/** Área que o trecho ocupa em cada linha. */
-private fun TextLayoutResult.lineRects(range: TextRange): List<LineRect> {
-    // Ao trocar o texto, o desenho pode vir antes do novo layout.
-    if (range.end > layoutInput.text.length) return emptyList()
-    val first = getLineForOffset(range.start)
-    val last = getLineForOffset(range.end)
-    return (first..last).map { line ->
-        LineRect(
-            left = if (line == first) getHorizontalPosition(range.start, true) else getLineLeft(line),
-            right = if (line == last) getHorizontalPosition(range.end, true) else getLineRight(line),
-            top = getLineTop(line),
-            bottom = getLineBottom(line),
-            baseline = getLineBaseline(line),
-        )
-    }.filter { it.right > it.left }
 }

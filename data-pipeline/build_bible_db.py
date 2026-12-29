@@ -17,10 +17,14 @@ import sqlite3
 import sys
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+# Aumente a cada mudança no conteúdo ou no esquema, junto com a versão de BibleDatabase.kt:
+# é isso que faz o app trocar o banco em quem já o tem instalado.
+SCHEMA_VERSION = 2
 EXPECTED_BOOKS = 66
 OLD_TESTAMENT_MAX_ID = 39
 MULTISPACE_RE = re.compile(r"\s+")
+# A fonte perdeu alguns espaços após a pontuação (ex.: "Cafe:Minha alma").
+MISSING_SPACE_RE = re.compile(r"([,;:.!?])(?=[^\W\d_])")
 
 SCHEMA_SQL = """
 CREATE TABLE translations (
@@ -72,7 +76,8 @@ CREATE VIRTUAL TABLE `verses_fts` USING FTS4(
 
 
 def normalize_text(raw: str) -> str:
-    return MULTISPACE_RE.sub(" ", raw).strip()
+    spaced = MISSING_SPACE_RE.sub(r"\1 ", raw)
+    return MULTISPACE_RE.sub(" ", spaced).strip()
 
 
 def discover_translations(raw_dir: Path, selected: list[str] | None) -> list[Path]:

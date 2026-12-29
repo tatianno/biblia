@@ -32,4 +32,10 @@ class BibleDatabaseTest {
     fun creditsTranslationLicense() = runBlocking {
         assertEquals("CC BY", repository.observeTranslations().first().single().license)
     }
+
+    @Test
+    fun keepsSpacesAfterPunctuation() = runBlocking {
+        val text = repository.getChapterVerses("blivre", 19, 119).first { it.verse == 81 }.text
+        assertTrue(text, text.startsWith("Cafe: Minha alma"))
+    }
 }

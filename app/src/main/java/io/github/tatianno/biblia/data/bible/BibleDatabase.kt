@@ -12,7 +12,8 @@ import androidx.room.RoomDatabase
         VerseEntity::class,
         VerseFtsEntity::class,
     ],
-    version = 1,
+    // Igual ao SCHEMA_VERSION de data-pipeline/build_bible_db.py.
+    version = 2,
     exportSchema = false,
 )
 abstract class BibleDatabase : RoomDatabase() {
@@ -34,6 +35,8 @@ abstract class BibleDatabase : RoomDatabase() {
                     DATABASE_NAME,
                 )
                     .createFromAsset(ASSET_PATH)
+                    // Só tem texto bíblico: em versão nova, o arquivo do app substitui o antigo.
+                    .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()
                     .also { instance = it }
             }

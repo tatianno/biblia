@@ -34,4 +34,13 @@ class ChapterTextTest {
         // Estilo nulo faria o Material aplicar cor e sublinhado de link.
         assertEquals(SpanStyle(), link.styles?.style)
     }
+
+    @Test
+    fun marksVersesWithNotes() {
+        val verses = listOf(1, 2).map { VerseEntity(it, "blivre", 1, 1, it, "Texto.") }
+        assertEquals(
+            "1\u00A0Texto. 2•\u00A0Texto.",
+            buildChapterText(verses, Color.Red, setOf(2)).text.text,
+        )
+    }
 }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,7 +60,12 @@ private val MaxTextWidth = 640.dp
 @Composable
 fun ReaderScreen(
     state: ReaderUiState,
+    verseTarget: VerseTarget?,
     fontSizeSp: Float,
+    onVerseShown: () -> Unit,
+    onOpenStudies: () -> Unit,
+    onNewNote: (ChapterRef, Set<Int>) -> Unit,
+    onOpenNote: (Long) -> Unit,
     onChoosePassage: () -> Unit,
     onOpenChapter: (ChapterRef) -> Unit,
     onHighlight: (ChapterRef, Set<Int>, HighlightColor) -> Unit,
@@ -72,6 +78,9 @@ fun ReaderScreen(
         mutableStateOf(emptySet<Int>())
     }
     var lastTapped by remember(current) { mutableStateOf<Int?>(null) }
+    val notedVerses = remember(state.notes) {
+        state.notes.flatMap { note -> note.links.map { it.verseStart } }.toSet()
+    }
     BackHandler(enabled = selection.isNotEmpty()) { selection = emptySet() }
 
     Column(
@@ -97,8 +106,11 @@ fun ReaderScreen(
                 ChapterBody(
                     verses = state.verses,
                     highlights = state.highlights,
+                    notedVerses = notedVerses,
                     selection = selection,
                     verseInView = lastTapped.takeIf { it in selection },
+                    verseToShow = verseTarget?.takeIf { it.ref == current }?.verse,
+                    onVerseShown = onVerseShown,
                     fontSizeSp = fontSizeSp,
                     onVerseClick = { verse ->
                         lastTapped = verse
@@ -112,11 +124,21 @@ fun ReaderScreen(
             }
         }
         if (selection.isEmpty()) {
-            ChapterFooter(state, onOpenChapter)
+            ChapterFooter(state, onOpenChapter, onOpenStudies)
         } else {
             VerseActions(
                 reference = formatReference(current, selection),
                 selectedColors = selection.map { state.highlights[it] }.toSet(),
+                notes = state.notes.filter { note -> note.verses.any { it in selection } },
+                onNoteClick = { noteId ->
+                    selection = emptySet()
+                    onOpenNote(noteId)
+                },
+                onAnnotate = {
+                    val verses = selection
+                    selection = emptySet()
+                    onNewNote(current, verses)
+                },
                 onColorClick = { color ->
                     onHighlight(current, selection, color)
                     selection = emptySet()
@@ -217,7 +239,11 @@ private fun ChapterHeading(current: ChapterRef) {
 }
 
 @Composable
-private fun ChapterFooter(state: ReaderUiState, onOpenChapter: (ChapterRef) -> Unit) {
+private fun ChapterFooter(
+    state: ReaderUiState,
+    onOpenChapter: (ChapterRef) -> Unit,
+    onOpenStudies: () -> Unit,
+) {
     HorizontalDivider(
         Modifier.padding(horizontal = 24.dp),
         color = MaterialTheme.colorScheme.outline,
@@ -228,12 +254,18 @@ private fun ChapterFooter(state: ReaderUiState, onOpenChapter: (ChapterRef) -> U
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .heightIn(min = 56.dp)
             .padding(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // O Box vazio mantém o outro botão no seu lado nas pontas da Bíblia.
-        Box { state.previous?.let { ChapterButton(it, state.current, false, onOpenChapter) } }
-        Box { state.next?.let { ChapterButton(it, state.current, true, onOpenChapter) } }
+        // Lados com o mesmo peso mantêm o marcador no centro, mesmo nas pontas da Bíblia.
+        Box(Modifier.weight(1f)) { state.previous?.let { ChapterButton(it, state.current, false, onOpenChapter) } }
+        IconButton(onOpenStudies) {
+            Icon(
+                painterResource(R.drawable.ic_studies),
+                stringResource(R.string.studies_title),
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+        Box(Modifier.weight(1f), Alignment.CenterEnd) { state.next?.let { ChapterButton(it, state.current, true, onOpenChapter) } }
     }
 }
 
