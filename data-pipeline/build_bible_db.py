@@ -19,7 +19,7 @@ from pathlib import Path
 
 # Aumente a cada mudança no conteúdo ou no esquema, junto com a versão de BibleDatabase.kt:
 # é isso que faz o app trocar o banco em quem já o tem instalado.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 EXPECTED_BOOKS = 66
 OLD_TESTAMENT_MAX_ID = 39
 MULTISPACE_RE = re.compile(r"\s+")
@@ -74,10 +74,37 @@ CREATE VIRTUAL TABLE `verses_fts` USING FTS4(
 );
 """
 
+# Versículos que a fonte traz colados ao anterior: (tradução, livro, capítulo, versículo)
+# em que estão, e o começo do versículo seguinte.
+GLUED_VERSES = {
+    ("BLIVRE", "PSA", 46, 2): "Ainda que suas águas",
+}
+
 
 def normalize_text(raw: str) -> str:
     spaced = MISSING_SPACE_RE.sub(r"\1 ", raw)
     return MULTISPACE_RE.sub(" ", spaced).strip()
+
+
+
+def split_glued_verses(
+    translation: str, book: str, chapter: int, verses: list[dict]
+) -> list[dict]:
+    result = []
+    for verse in verses:
+        number = int(verse["number"])
+        next_start = GLUED_VERSES.get((translation, book, chapter, number))
+        if next_start is None:
+            result.append(verse)
+            continue
+        before, found, after = str(verse["text"]).partition(next_start)
+        if not found or any(int(v["number"]) == number + 1 for v in verses):
+            raise ValueError(
+                f"{translation} {book} {chapter}:{number}: a fonte mudou, revise GLUED_VERSES."
+            )
+        result.append({"number": number, "text": before})
+        result.append({"number": number + 1, "text": found + after})
+    return result
 
 
 def discover_translations(raw_dir: Path, selected: list[str] | None) -> list[Path]:
@@ -148,7 +175,9 @@ def load_translation(
 
         for ch in chapters:
             chapter_num = int(ch["number"])
-            raw_verses = ch["verses"]
+            raw_verses = split_glued_verses(
+                str(meta["code"]), code, chapter_num, ch["verses"]
+            )
             if not raw_verses:
                 raise ValueError(
                     f"{meta['code']} {code} {chapter_num}: capítulo vazio."

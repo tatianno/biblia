@@ -41,6 +41,19 @@
     <string name="no_highlights_hint">Toque em um versículo durante a leitura e escolha uma cor.</string>
     <string name="no_notes">Nenhuma anotação ainda</string>
     <string name="no_notes_hint">Toque em um versículo durante a leitura e escolha Anotar.</string>
+    <string name="search">Buscar</string>
+    <string name="search_hint">Buscar na Bíblia</string>
+    <string name="clear_search">Limpar busca</string>
+    <string name="search_empty_title">Encontre um versículo</string>
+    <string name="search_empty_hint">Digite uma ou mais palavras. Não precisa usar acentos.</string>
+    <string name="search_no_results">Nenhum versículo encontrado</string>
+    <string name="search_no_results_hint">Tente outra palavra ou use menos palavras.</string>
+    <string name="search_truncated">Estes são os primeiros %1$d. Digite mais uma palavra para refinar.</string>
+    <plurals name="verses_found">
+        <item quantity="one">%s versículo</item>
+        <item quantity="many">%s versículos</item>
+        <item quantity="other">%s versículos</item>
+    </plurals>
     <plurals name="chapters_count">
         <item quantity="one">%d capítulo</item>
         <item quantity="many">%d capítulos</item>

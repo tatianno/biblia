@@ -59,13 +59,14 @@ fun DrawScope.drawHighlight(line: LineRect, fontPx: Float, color: Color) {
     )
 }
 
-/** Trecho bíblico curto, inteiramente grifado quando há cor. */
+/** Trecho bíblico curto, com a cor em todo ele ou só nas partes indicadas. */
 @Composable
 fun HighlightedText(
     text: String,
     color: HighlightColor?,
     modifier: Modifier = Modifier,
     maxLines: Int = Int.MAX_VALUE,
+    parts: List<TextRange>? = null,
 ) {
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val paint = color?.colorFor(BibliaThemeTokens.extras.isDark)
@@ -74,10 +75,16 @@ fun HighlightedText(
         modifier.drawBehind {
             val result = layout ?: return@drawBehind
             if (paint == null) return@drawBehind
-            repeat(result.lineCount) { line ->
-                val rect = result.lineRect(line, result.getLineLeft(line), result.getLineRight(line))
-                drawHighlight(rect, 16.sp.toPx(), paint)
+            val lines = if (parts == null) {
+                List(result.lineCount) { line ->
+                    result.lineRect(line, result.getLineLeft(line), result.getLineRight(line))
+                }
+            } else {
+                // O que as reticências esconderam não é pintado.
+                val visibleEnd = result.getLineEnd(result.lineCount - 1, visibleEnd = true)
+                parts.filter { it.end <= visibleEnd }.flatMap { result.lineRects(it) }
             }
+            lines.forEach { drawHighlight(it, 16.sp.toPx(), paint) }
         },
         color = MaterialTheme.colorScheme.onBackground,
         maxLines = maxLines,

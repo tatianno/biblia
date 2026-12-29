@@ -13,7 +13,7 @@ import androidx.room.RoomDatabase
         VerseFtsEntity::class,
     ],
     // Igual ao SCHEMA_VERSION de data-pipeline/build_bible_db.py.
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class BibleDatabase : RoomDatabase() {

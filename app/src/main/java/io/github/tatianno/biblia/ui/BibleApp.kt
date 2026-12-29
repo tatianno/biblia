@@ -16,6 +16,8 @@ import io.github.tatianno.biblia.ui.notes.NoteTarget
 import io.github.tatianno.biblia.ui.reader.ReaderScreen
 import io.github.tatianno.biblia.ui.reader.ReaderUiState
 import io.github.tatianno.biblia.ui.reader.ReaderViewModel
+import io.github.tatianno.biblia.ui.search.SearchScreen
+import io.github.tatianno.biblia.ui.search.SearchViewModel
 import io.github.tatianno.biblia.ui.selector.BooksScreen
 import io.github.tatianno.biblia.ui.selector.ChaptersScreen
 import io.github.tatianno.biblia.ui.studies.StudiesScreen
@@ -31,6 +33,7 @@ private object Routes {
     const val BOOKS = "books"
     const val CHAPTERS = "chapters/{$BOOK_ID}"
     const val STUDIES = "studies"
+    const val SEARCH = "search"
     const val NOTE = "note/{$NOTE_ID}"
     const val NEW_NOTE = "new-note/{$BOOK_ID}/{$CHAPTER}/{$VERSES}"
 
@@ -62,6 +65,13 @@ fun BibleApp(state: ReaderUiState, fontSizeSp: Float, reader: ReaderViewModel) {
                 verseTarget = verseTarget,
                 fontSizeSp = fontSizeSp,
                 onVerseShown = reader::onVerseShown,
+                onSearch = {
+                    navController.navigate(Routes.SEARCH) {
+                        launchSingleTop = true
+                        // Quem abriu um resultado volta à mesma lista, no mesmo ponto.
+                        restoreState = true
+                    }
+                },
                 onOpenStudies = {
                     navController.navigate(Routes.STUDIES) { launchSingleTop = true }
                 },
@@ -109,6 +119,20 @@ fun BibleApp(state: ReaderUiState, fontSizeSp: Float, reader: ReaderViewModel) {
                 onBack = { navController.popBackStack(Routes.READER, inclusive = false) },
                 onOpenPassage = { ref, verse -> openInReader(ref, verse) },
                 onOpenNote = ::openNote,
+            )
+        }
+        composable(Routes.SEARCH) {
+            val search: SearchViewModel = viewModel(factory = SearchViewModel.Factory)
+            val searchState by search.uiState.collectAsStateWithLifecycle()
+            SearchScreen(
+                state = searchState,
+                onQueryChange = search::search,
+                onBack = { navController.popBackStack(Routes.READER, inclusive = false) },
+                onOpenResult = { result ->
+                    val book = state.books.first { it.id == result.bookId }
+                    reader.open(ChapterRef(book, result.chapter), result.verse)
+                    navController.popBackStack(Routes.READER, inclusive = false, saveState = true)
+                },
             )
         }
         composable(

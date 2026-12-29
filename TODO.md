@@ -17,8 +17,8 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [x] Criar pasta `data-pipeline/raw/` e documentação em `data-pipeline/README.md`
 - [x] Selecionar tradução inicial de uso livre (`BLIVRE` — Bíblia Livre, 2018, Creative Commons Atribuição, com crédito obrigatório aos autores)
 - [x] Criar `data-pipeline/build_bible_db.py` (normalização, validação, índices e FTS4 `unicode61`)
-- [x] Gerar e validar `app/src/main/assets/databases/bible.db` (66 livros, 1.189 capítulos, 31.102 versículos, 8,43 MB, `integrity_check = ok`)
-- [ ] *(Opcional)* Corrigir o desmembramento de **Salmos 46:2–3** na `BLIVRE` (o versículo 3 veio colado ao fim do versículo 2)
+- [x] Gerar e validar `app/src/main/assets/databases/bible.db` (66 livros, 1.189 capítulos, 31.103 versículos, 8,43 MB, `integrity_check = ok`)
+- [x] *(Opcional)* Corrigir o desmembramento de **Salmos 46:2–3** na `BLIVRE` (o versículo 3 veio colado ao fim do versículo 2)
 - [ ] *(Opcional)* Instalar `sqlite3` / `sqlitebrowser` para inspeção visual rápida do banco
 
 ### Camada de dados Android (Room)
@@ -94,9 +94,9 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [x] Tela **Meus Estudos** listando grifos e anotações com filtro por cor e atalho para a passagem
 
 ### Marco 4 — Busca textual
-- [ ] Tela de **Busca** usando `verses_fts` (ignora acentos e maiúsculas/minúsculas)
-- [ ] Tratamento de entrada do usuário (sanitização de caracteres especiais da query FTS4)
-- [ ] Abrir o capítulo exato ao tocar em um resultado (destacando temporariamente o versículo)
+- [x] Tela de **Busca** usando `verses_fts` (ignora acentos e maiúsculas/minúsculas)
+- [x] Tratamento de entrada do usuário (sanitização de caracteres especiais da query FTS4)
+- [x] Abrir o capítulo exato ao tocar em um resultado (destacando temporariamente o versículo)
 
 ### Marco 5 — Conforto de leitura e acabamento
 - [ ] Controle de **tamanho de fonte** e **tema** (Claro / Escuro / Sépia)

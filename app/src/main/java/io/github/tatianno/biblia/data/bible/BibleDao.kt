@@ -50,6 +50,16 @@ interface BibleDao {
     suspend fun searchVerses(
         translationId: String,
         ftsQuery: String,
-        limit: Int = 100,
+        limit: Int,
     ): List<VerseSearchResult>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM verses_fts f
+        JOIN verses v ON v.id = f.rowid
+        WHERE verses_fts MATCH :ftsQuery
+          AND v.translation_id = :translationId
+        """,
+    )
+    suspend fun countSearchResults(translationId: String, ftsQuery: String): Int
 }

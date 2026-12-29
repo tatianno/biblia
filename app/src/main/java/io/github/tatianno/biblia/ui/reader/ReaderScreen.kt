@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tatianno.biblia.R
@@ -63,6 +64,7 @@ fun ReaderScreen(
     verseTarget: VerseTarget?,
     fontSizeSp: Float,
     onVerseShown: () -> Unit,
+    onSearch: () -> Unit,
     onOpenStudies: () -> Unit,
     onNewNote: (ChapterRef, Set<Int>) -> Unit,
     onOpenNote: (Long) -> Unit,
@@ -91,7 +93,22 @@ fun ReaderScreen(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
             ),
     ) {
-        PassageSelector(current, onChoosePassage)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PassageSelector(current, onChoosePassage, Modifier.weight(1f, fill = false))
+            IconButton(onSearch) {
+                Icon(
+                    painterResource(R.drawable.ic_search),
+                    stringResource(R.string.search),
+                    tint = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+        }
         // A chave faz cada capítulo começar do topo.
         key(current.book.id, current.chapter) {
             Column(
@@ -165,10 +182,13 @@ fun ReaderScreen(
 }
 
 @Composable
-private fun PassageSelector(current: ChapterRef, onClick: () -> Unit) {
+private fun PassageSelector(
+    current: ChapterRef,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Row(
-        Modifier
-            .padding(horizontal = 12.dp, vertical = 4.dp)
+        modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(
                 onClickLabel = stringResource(R.string.choose_passage),
@@ -181,7 +201,10 @@ private fun PassageSelector(current: ChapterRef, onClick: () -> Unit) {
     ) {
         Text(
             stringResource(R.string.book_and_chapter, current.book.name, current.chapter),
+            Modifier.weight(1f, fill = false),
             color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
         )
         Spacer(Modifier.width(4.dp))

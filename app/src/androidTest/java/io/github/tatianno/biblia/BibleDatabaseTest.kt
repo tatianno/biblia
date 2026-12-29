@@ -25,7 +25,7 @@ class BibleDatabaseTest {
             assertTrue("${book.name} $chapter vazio", verses.isNotEmpty())
             total += verses.size
         }
-        assertEquals(31102, total)
+        assertEquals(31103, total)
     }
 
     @Test

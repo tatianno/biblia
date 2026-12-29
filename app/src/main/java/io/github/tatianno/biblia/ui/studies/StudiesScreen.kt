@@ -39,13 +39,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tatianno.biblia.R
 import io.github.tatianno.biblia.data.bible.ChapterRef
 import io.github.tatianno.biblia.ui.components.BackButton
+import io.github.tatianno.biblia.ui.components.EmptyMessage
 import io.github.tatianno.biblia.ui.components.HighlightedText
 import io.github.tatianno.biblia.ui.theme.BibliaThemeTokens
 import io.github.tatianno.biblia.ui.theme.HighlightColor
@@ -252,25 +252,4 @@ private fun Reference(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun ItemDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(modifier, color = MaterialTheme.colorScheme.outline)
-}
-
-@Composable
-private fun EmptyMessage(title: String, hint: String?) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 40.dp, vertical = 96.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-        if (hint != null) {
-            Text(
-                hint,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
 }
