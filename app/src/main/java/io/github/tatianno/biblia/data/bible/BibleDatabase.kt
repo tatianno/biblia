@@ -1,4 +1,4 @@
-package com.example.biblia.data.bible
+package io.github.tatianno.biblia.data.bible
 
 import android.content.Context
 import androidx.room.Database

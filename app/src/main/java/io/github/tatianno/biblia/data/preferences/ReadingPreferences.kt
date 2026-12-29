@@ -1,4 +1,4 @@
-package com.example.biblia.data.preferences
+package io.github.tatianno.biblia.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore

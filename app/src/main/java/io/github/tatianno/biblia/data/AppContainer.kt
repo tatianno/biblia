@@ -1,11 +1,11 @@
-package com.example.biblia.data
+package io.github.tatianno.biblia.data
 
 import android.content.Context
-import com.example.biblia.data.bible.BibleDatabase
-import com.example.biblia.data.preferences.ReadingPreferences
-import com.example.biblia.data.repository.BibleRepository
-import com.example.biblia.data.repository.UserStudyRepository
-import com.example.biblia.data.user.UserDatabase
+import io.github.tatianno.biblia.data.bible.BibleDatabase
+import io.github.tatianno.biblia.data.preferences.ReadingPreferences
+import io.github.tatianno.biblia.data.repository.BibleRepository
+import io.github.tatianno.biblia.data.repository.UserStudyRepository
+import io.github.tatianno.biblia.data.user.UserDatabase
 
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext

@@ -1,10 +1,10 @@
-package com.example.biblia.data.repository
+package io.github.tatianno.biblia.data.repository
 
-import com.example.biblia.data.user.HighlightEntity
-import com.example.biblia.data.user.NoteEntity
-import com.example.biblia.data.user.NoteLinkEntity
-import com.example.biblia.data.user.NoteWithLinks
-import com.example.biblia.data.user.UserStudyDao
+import io.github.tatianno.biblia.data.user.HighlightEntity
+import io.github.tatianno.biblia.data.user.NoteEntity
+import io.github.tatianno.biblia.data.user.NoteLinkEntity
+import io.github.tatianno.biblia.data.user.NoteWithLinks
+import io.github.tatianno.biblia.data.user.UserStudyDao
 import kotlinx.coroutines.flow.Flow
 
 class UserStudyRepository(private val userStudyDao: UserStudyDao) {

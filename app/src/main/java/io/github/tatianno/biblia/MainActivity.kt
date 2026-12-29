@@ -1,4 +1,4 @@
-package com.example.biblia
+package io.github.tatianno.biblia
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,7 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.biblia.ui.theme.BibliaTheme
+import io.github.tatianno.biblia.ui.theme.BibliaTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

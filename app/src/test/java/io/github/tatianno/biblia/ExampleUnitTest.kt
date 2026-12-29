@@ -1,4 +1,4 @@
-package com.example.biblia
+package io.github.tatianno.biblia
 
 import org.junit.Test
 

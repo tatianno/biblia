@@ -5,13 +5,13 @@ plugins {
 }
 
 android {
-    namespace = "com.example.biblia"
+    namespace = "io.github.tatianno.biblia"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.example.biblia"
+        applicationId = "io.github.tatianno.biblia"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

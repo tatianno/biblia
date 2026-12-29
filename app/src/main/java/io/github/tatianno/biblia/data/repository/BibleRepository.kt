@@ -1,10 +1,10 @@
-package com.example.biblia.data.repository
+package io.github.tatianno.biblia.data.repository
 
-import com.example.biblia.data.bible.BibleDao
-import com.example.biblia.data.bible.BookEntity
-import com.example.biblia.data.bible.TranslationEntity
-import com.example.biblia.data.bible.VerseEntity
-import com.example.biblia.data.bible.VerseSearchResult
+import io.github.tatianno.biblia.data.bible.BibleDao
+import io.github.tatianno.biblia.data.bible.BookEntity
+import io.github.tatianno.biblia.data.bible.TranslationEntity
+import io.github.tatianno.biblia.data.bible.VerseEntity
+import io.github.tatianno.biblia.data.bible.VerseSearchResult
 import kotlinx.coroutines.flow.Flow
 
 class BibleRepository(private val bibleDao: BibleDao) {

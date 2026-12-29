@@ -11,11 +11,11 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [x] Criar projeto base Android (Kotlin, Jetpack Compose, Material 3, `minSdk = 24`, `targetSdk = 37`, zero permissões no `AndroidManifest.xml`)
 - [ ] Confirmar primeiro Gradle Sync e execução do app no emulador ou celular físico
 - [x] Inicializar repositório Git (`git init` + commit inicial)
-- [ ] Definir `applicationId` / `namespace` definitivo caso pretenda publicar na Play Store (hoje está `com.example.biblia`)
+- [x] Definir `applicationId` / `namespace` definitivo: `io.github.tatianno.biblia`
 
 ### Pipeline de dados (`bible.db`)
 - [x] Criar pasta `data-pipeline/raw/` e documentação em `data-pipeline/README.md`
-- [x] Selecionar tradução de domínio público inicial (`BLIVRE` — Bíblia Livre, 2018)
+- [x] Selecionar tradução inicial de uso livre (`BLIVRE` — Bíblia Livre, 2018, Creative Commons Atribuição, com crédito obrigatório aos autores)
 - [x] Criar `data-pipeline/build_bible_db.py` (normalização, validação, índices e FTS4 `unicode61`)
 - [x] Gerar e validar `app/src/main/assets/databases/bible.db` (66 livros, 1.189 capítulos, 31.102 versículos, 8,43 MB, `integrity_check = ok`)
 - [ ] *(Opcional)* Corrigir o desmembramento de **Salmos 46:2–3** na `BLIVRE` (o versículo 3 veio colado ao fim do versículo 2)

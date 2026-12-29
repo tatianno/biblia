@@ -1,7 +1,7 @@
-package com.example.biblia
+package io.github.tatianno.biblia
 
 import android.app.Application
-import com.example.biblia.data.AppContainer
+import io.github.tatianno.biblia.data.AppContainer
 
 class BibleApplication : Application() {
     lateinit var container: AppContainer

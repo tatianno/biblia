@@ -1,4 +1,4 @@
-package com.example.biblia.ui.theme
+package io.github.tatianno.biblia.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -9,7 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import com.example.biblia.data.preferences.ThemeMode
+import io.github.tatianno.biblia.data.preferences.ThemeMode
 
 private val LightBibleColorScheme = lightColorScheme(
     primary = DeepGold,

@@ -1,4 +1,4 @@
-package com.example.biblia.data.bible
+package io.github.tatianno.biblia.data.bible
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

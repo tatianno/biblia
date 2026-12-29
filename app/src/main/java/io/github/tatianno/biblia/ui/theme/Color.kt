@@ -1,4 +1,4 @@
-package com.example.biblia.ui.theme
+package io.github.tatianno.biblia.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
