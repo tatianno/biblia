@@ -66,7 +66,7 @@ class HighlightFlowTest {
 
     @Test
     fun highlightsChangesAndClears() {
-        compose.waitUntilAtLeastOneExists(hasText("Judas, servo", substring = true), 10_000)
+        compose.waitForText("Judas, servo")
 
         tapVerse(1)
         compose.onNodeWithText("Judas 1:1").assertExists()
@@ -89,7 +89,7 @@ class HighlightFlowTest {
 
     @Test
     fun tappingAgainOrBackClosesSelection() {
-        compose.waitUntilAtLeastOneExists(hasText("Judas, servo", substring = true), 10_000)
+        compose.waitForText("Judas, servo")
         tapVerse(1)
         tapVerse(1)
         compose.onNodeWithText("Copiar").assertDoesNotExist()
@@ -104,7 +104,7 @@ class HighlightFlowTest {
 
     @Test
     fun copiesVerseWithReference() {
-        compose.waitUntilAtLeastOneExists(hasText("Judas, servo", substring = true), 10_000)
+        compose.waitForText("Judas, servo")
         tapVerse(2)
         compose.onNodeWithText("Copiar").performClick()
         // O Android só entrega a área de transferência a quem está com o foco da janela.

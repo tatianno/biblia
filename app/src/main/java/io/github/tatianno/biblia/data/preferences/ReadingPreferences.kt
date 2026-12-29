@@ -22,11 +22,19 @@ enum class ThemeMode {
     SYSTEM,
 }
 
+/** Altura da linha em relação ao tamanho da letra. */
+enum class LineSpacing(val factor: Float) {
+    COMPACT(1.42f),
+    NORMAL(1.6f),
+    WIDE(1.85f),
+}
+
 data class ReadingSettings(
     val translationId: String = DEFAULT_TRANSLATION_ID,
     val lastBookId: Int = DEFAULT_BOOK_ID,
     val lastChapter: Int = DEFAULT_CHAPTER,
     val fontSizeSp: Float = DEFAULT_FONT_SIZE_SP,
+    val lineSpacing: LineSpacing = LineSpacing.NORMAL,
     val themeMode: ThemeMode = ThemeMode.LIGHT,
 ) {
     companion object {
@@ -46,6 +54,7 @@ class ReadingPreferences(private val context: Context) {
         val LAST_BOOK_ID = intPreferencesKey("last_book_id")
         val LAST_CHAPTER = intPreferencesKey("last_chapter")
         val FONT_SIZE_SP = floatPreferencesKey("font_size_sp")
+        val LINE_SPACING = stringPreferencesKey("line_spacing")
         val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 
@@ -61,6 +70,8 @@ class ReadingPreferences(private val context: Context) {
                 ReadingSettings.MIN_FONT_SIZE_SP,
                 ReadingSettings.MAX_FONT_SIZE_SP,
             ),
+            lineSpacing = LineSpacing.entries.firstOrNull { it.name == prefs[Keys.LINE_SPACING] }
+                ?: LineSpacing.NORMAL,
             themeMode = themeMode,
         )
     }
@@ -85,6 +96,12 @@ class ReadingPreferences(private val context: Context) {
         )
         context.readingDataStore.edit { prefs ->
             prefs[Keys.FONT_SIZE_SP] = clamped
+        }
+    }
+
+    suspend fun saveLineSpacing(lineSpacing: LineSpacing) {
+        context.readingDataStore.edit { prefs ->
+            prefs[Keys.LINE_SPACING] = lineSpacing.name
         }
     }
 

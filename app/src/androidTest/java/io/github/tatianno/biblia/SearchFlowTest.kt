@@ -37,8 +37,7 @@ class SearchFlowTest {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(startAtJude).around(compose)
 
-    private fun waitFor(text: String) =
-        compose.waitUntilAtLeastOneExists(hasText(text, substring = true), 10_000)
+    private fun waitFor(text: String) = compose.waitForText(text)
 
     @Test
     fun findsOpensAndReturnsToTheSameList() {

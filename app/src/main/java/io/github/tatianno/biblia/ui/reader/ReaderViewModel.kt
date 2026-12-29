@@ -10,8 +10,10 @@ import io.github.tatianno.biblia.data.bible.BookEntity
 import io.github.tatianno.biblia.data.bible.ChapterNavigation
 import io.github.tatianno.biblia.data.bible.ChapterRef
 import io.github.tatianno.biblia.data.bible.VerseEntity
+import io.github.tatianno.biblia.data.preferences.LineSpacing
 import io.github.tatianno.biblia.data.preferences.ReadingPreferences
 import io.github.tatianno.biblia.data.preferences.ReadingSettings
+import io.github.tatianno.biblia.data.preferences.ThemeMode
 import io.github.tatianno.biblia.data.repository.BibleRepository
 import io.github.tatianno.biblia.data.repository.UserStudyRepository
 import io.github.tatianno.biblia.data.user.NoteWithLinks
@@ -110,6 +112,18 @@ class ReaderViewModel(
 
     fun onVerseShown() {
         _verseTarget.value = null
+    }
+
+    fun setTheme(themeMode: ThemeMode) {
+        viewModelScope.launch { readingPreferences.saveThemeMode(themeMode) }
+    }
+
+    fun setFontSize(fontSizeSp: Float) {
+        viewModelScope.launch { readingPreferences.saveFontSize(fontSizeSp) }
+    }
+
+    fun setLineSpacing(lineSpacing: LineSpacing) {
+        viewModelScope.launch { readingPreferences.saveLineSpacing(lineSpacing) }
     }
 
     fun highlight(ref: ChapterRef, verses: Set<Int>, color: HighlightColor) {

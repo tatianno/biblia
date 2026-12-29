@@ -52,8 +52,7 @@ class NotesFlowTest {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(cleanStudies).around(compose)
 
-    private fun waitFor(text: String) =
-        compose.waitUntilAtLeastOneExists(hasText(text, substring = true), 10_000)
+    private fun waitFor(text: String) = compose.waitForText(text)
 
     private fun tapVerse(verse: Int) {
         compose.onNodeWithTag("chapter_text").performFirstLinkClick {

@@ -99,11 +99,13 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [x] Abrir o capítulo exato ao tocar em um resultado (destacando temporariamente o versículo)
 
 ### Marco 5 — Conforto de leitura e acabamento
-- [ ] Controle de **tamanho de fonte** e **tema** (Claro / Escuro / Sépia)
+- [x] Controle de **tamanho de fonte**, **espaço entre linhas** e **tema** (Claro / Escuro / Sépia)
+- [x] Capa de abertura e ícone em corino preto e dourado
+- [x] Tela **Sobre** com o crédito da Bíblia Livre
 - [ ] Revisão de acessibilidade (contraste, `contentDescription`, suporte à fonte do sistema)
-- [ ] Testes unitários (repositório, sanitização FTS4, formatação de referências)
+- [x] Testes unitários (repositório, sanitização FTS4, formatação de referências)
 - [ ] Testes em dispositivo real / emulador (rotação de tela, app em segundo plano, performance em capítulos longos como Salmos 119)
-- [ ] Validar build `release` com otimização/R8 (`keepRules` do Room se necessário)
+- [x] Validar build `release` com otimização/R8 (`keepRules` do Room se necessário)
 
 ---
 

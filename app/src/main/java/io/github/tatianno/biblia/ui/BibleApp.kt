@@ -10,6 +10,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.tatianno.biblia.data.bible.ChapterRef
+import io.github.tatianno.biblia.data.preferences.ReadingSettings
+import io.github.tatianno.biblia.ui.about.AboutScreen
 import io.github.tatianno.biblia.ui.notes.NoteEditorScreen
 import io.github.tatianno.biblia.ui.notes.NoteEditorViewModel
 import io.github.tatianno.biblia.ui.notes.NoteTarget
@@ -34,6 +36,7 @@ private object Routes {
     const val CHAPTERS = "chapters/{$BOOK_ID}"
     const val STUDIES = "studies"
     const val SEARCH = "search"
+    const val ABOUT = "about"
     const val NOTE = "note/{$NOTE_ID}"
     const val NEW_NOTE = "new-note/{$BOOK_ID}/{$CHAPTER}/{$VERSES}"
 
@@ -46,7 +49,7 @@ private object Routes {
 private fun intArgument(name: String) = navArgument(name) { type = NavType.IntType }
 
 @Composable
-fun BibleApp(state: ReaderUiState, fontSizeSp: Float, reader: ReaderViewModel) {
+fun BibleApp(state: ReaderUiState, settings: ReadingSettings, reader: ReaderViewModel) {
     val navController = rememberNavController()
 
     fun openInReader(ref: ChapterRef, verse: Int? = null) {
@@ -63,8 +66,12 @@ fun BibleApp(state: ReaderUiState, fontSizeSp: Float, reader: ReaderViewModel) {
             ReaderScreen(
                 state = state,
                 verseTarget = verseTarget,
-                fontSizeSp = fontSizeSp,
+                settings = settings,
                 onVerseShown = reader::onVerseShown,
+                onThemeChange = reader::setTheme,
+                onFontSizeChange = reader::setFontSize,
+                onLineSpacingChange = reader::setLineSpacing,
+                onAbout = { navController.navigate(Routes.ABOUT) { launchSingleTop = true } },
                 onSearch = {
                     navController.navigate(Routes.SEARCH) {
                         launchSingleTop = true
@@ -119,6 +126,11 @@ fun BibleApp(state: ReaderUiState, fontSizeSp: Float, reader: ReaderViewModel) {
                 onBack = { navController.popBackStack(Routes.READER, inclusive = false) },
                 onOpenPassage = { ref, verse -> openInReader(ref, verse) },
                 onOpenNote = ::openNote,
+            )
+        }
+        composable(Routes.ABOUT) {
+            AboutScreen(
+                onBack = { navController.popBackStack(Routes.READER, inclusive = false) },
             )
         }
         composable(Routes.SEARCH) {

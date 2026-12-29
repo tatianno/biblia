@@ -29,17 +29,20 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,7 +57,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tatianno.biblia.R
 import io.github.tatianno.biblia.data.bible.ChapterRef
+import io.github.tatianno.biblia.data.preferences.LineSpacing
+import io.github.tatianno.biblia.data.preferences.ReadingSettings
+import io.github.tatianno.biblia.data.preferences.ThemeMode
+import io.github.tatianno.biblia.ui.settings.ReadingSettingsSheet
 import io.github.tatianno.biblia.ui.theme.HighlightColor
+import kotlin.math.roundToInt
 
 private val MaxTextWidth = 640.dp
 
@@ -62,8 +70,12 @@ private val MaxTextWidth = 640.dp
 fun ReaderScreen(
     state: ReaderUiState,
     verseTarget: VerseTarget?,
-    fontSizeSp: Float,
+    settings: ReadingSettings,
     onVerseShown: () -> Unit,
+    onThemeChange: (ThemeMode) -> Unit,
+    onFontSizeChange: (Float) -> Unit,
+    onLineSpacingChange: (LineSpacing) -> Unit,
+    onAbout: () -> Unit,
     onSearch: () -> Unit,
     onOpenStudies: () -> Unit,
     onNewNote: (ChapterRef, Set<Int>) -> Unit,
@@ -79,9 +91,19 @@ fun ReaderScreen(
     var selection by rememberSaveable(current.book.id, current.chapter) {
         mutableStateOf(emptySet<Int>())
     }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var lastTapped by remember(current) { mutableStateOf<Int?>(null) }
     val notedVerses = remember(state.notes) {
         state.notes.flatMap { note -> note.links.map { it.verseStart } }.toSet()
+    }
+    // A chave faz cada capítulo começar do topo.
+    val scrollState = key(current.book.id, current.chapter) { rememberScrollState() }
+    // Mudar a letra muda a altura do texto; a leitura continua no mesmo trecho.
+    LaunchedEffect(showSettings, scrollState) {
+        if (!showSettings || scrollState.maxValue == 0) return@LaunchedEffect
+        val position = scrollState.value.toFloat() / scrollState.maxValue
+        snapshotFlow { scrollState.maxValue }
+            .collect { scrollState.scrollTo((position * it).roundToInt()) }
     }
     BackHandler(enabled = selection.isNotEmpty()) { selection = emptySet() }
 
@@ -97,10 +119,9 @@ fun ReaderScreen(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PassageSelector(current, onChoosePassage, Modifier.weight(1f, fill = false))
+            PassageSelector(current, onChoosePassage, Modifier.weight(1f))
             IconButton(onSearch) {
                 Icon(
                     painterResource(R.drawable.ic_search),
@@ -108,14 +129,25 @@ fun ReaderScreen(
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
+            val settingsLabel = stringResource(R.string.reading_settings)
+            // Em dp para não estourar o botão quando a letra do sistema é grande.
+            val labelSize = with(LocalDensity.current) { 18.dp.toSp() }
+            IconButton({ showSettings = true }) {
+                Text(
+                    "Aa",
+                    Modifier.clearAndSetSemantics { contentDescription = settingsLabel },
+                    fontFamily = FontFamily.Serif,
+                    fontSize = labelSize,
+                    lineHeight = labelSize,
+                )
+            }
         }
-        // A chave faz cada capítulo começar do topo.
         key(current.book.id, current.chapter) {
             Column(
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -128,7 +160,8 @@ fun ReaderScreen(
                     verseInView = lastTapped.takeIf { it in selection },
                     verseToShow = verseTarget?.takeIf { it.ref == current }?.verse,
                     onVerseShown = onVerseShown,
-                    fontSizeSp = fontSizeSp,
+                    fontSizeSp = settings.fontSizeSp,
+                    lineHeightFactor = settings.lineSpacing.factor,
                     onVerseClick = { verse ->
                         lastTapped = verse
                         selection = if (verse in selection) selection - verse else selection + verse
@@ -179,6 +212,19 @@ fun ReaderScreen(
             )
         }
     }
+    if (showSettings) {
+        ReadingSettingsSheet(
+            settings = settings,
+            onThemeChange = onThemeChange,
+            onFontSizeChange = onFontSizeChange,
+            onLineSpacingChange = onLineSpacingChange,
+            onAbout = {
+                showSettings = false
+                onAbout()
+            },
+            onDismiss = { showSettings = false },
+        )
+    }
 }
 
 @Composable
@@ -187,8 +233,14 @@ private fun PassageSelector(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // O Box ocupa a sobra da linha; só o nome da passagem é tocável.
+    Box(modifier) { PassageButton(current, onClick) }
+}
+
+@Composable
+private fun PassageButton(current: ChapterRef, onClick: () -> Unit) {
     Row(
-        modifier
+        Modifier
             .clip(RoundedCornerShape(12.dp))
             .clickable(
                 onClickLabel = stringResource(R.string.choose_passage),

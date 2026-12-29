@@ -35,8 +35,7 @@ class ReadingFlowTest {
     @get:Rule
     val rules: RuleChain = RuleChain.outerRule(startAtGenesis).around(compose)
 
-    private fun waitForVerse(text: String) =
-        compose.waitUntilAtLeastOneExists(hasText(text, substring = true), 10_000)
+    private fun waitForVerse(text: String) = compose.waitForText(text)
 
     @Test
     fun choosesPassageAndRestoresIt() {

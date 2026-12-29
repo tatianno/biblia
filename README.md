@@ -2,7 +2,7 @@
 
 Aplicativo Android de leitura e estudo da Bíblia, 100% offline e sem permissões especiais.
 
-**Status:** em desenvolvimento. Já é possível escolher livro e capítulo, ler, reabrir na última leitura, grifar, copiar e anotar versículos, e buscar por palavras. Os ajustes de tema e letra ainda não foram implementados. Veja o [TODO.md](TODO.md) e o [DESIGN.md](DESIGN.md).
+**Status:** em desenvolvimento. Já é possível escolher livro e capítulo, ler, reabrir na última leitura, grifar, copiar e anotar versículos, buscar por palavras e ajustar tema, letra e espaço entre linhas. Veja o [TODO.md](TODO.md) e o [DESIGN.md](DESIGN.md).
 
 ## Tecnologias
 
@@ -20,6 +20,6 @@ O banco `bible.db` já acompanha o projeto. Para gerá-lo novamente, veja [data-
 
 ## Texto bíblico
 
-Bíblia Livre (BLIVRE), fevereiro de 2018. Copyright © Diego Santos, Mario Sérgio e Marco Teles. Distribuída sob licença [Creative Commons Atribuição](https://ebible.org/porbr2018/copyright.htm).
+Bíblia Livre (BLIVRE), fevereiro de 2018. Copyright © Diego Santos, Mario Sérgio e Marco Teles, <http://sites.google.com/site/biblialivre/>. Licença [Creative Commons Atribuição 3.0 Brasil](http://creativecommons.org/licenses/by/3.0/br/) ([página de direitos autorais](https://ebible.org/porbr2018/copyright.htm)).
 
 O texto foi obtido de [damarals/biblias](https://github.com/damarals/biblias) e convertido para SQLite, com correção de espaços (inclusive os que faltavam após a pontuação) e separação de Salmos 46:2 e 46:3, que vinham colados.

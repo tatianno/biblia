@@ -37,7 +37,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 
-private const val LINE_HEIGHT_FACTOR = 1.6f
 private const val FLASH_ALPHA = 0.26f
 private const val FLASH_HOLD_MILLIS = 1_200L
 private const val FLASH_FADE_MILLIS = 1_200
@@ -53,6 +52,7 @@ fun ChapterBody(
     verseToShow: Int?,
     onVerseShown: () -> Unit,
     fontSizeSp: Float,
+    lineHeightFactor: Float,
     onVerseClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -140,7 +140,7 @@ fun ChapterBody(
         color = MaterialTheme.colorScheme.onBackground,
         style = MaterialTheme.typography.bodyLarge.copy(
             fontSize = fontSizeSp.sp,
-            lineHeight = (fontSizeSp * LINE_HEIGHT_FACTOR).sp,
+            lineHeight = (fontSizeSp * lineHeightFactor).sp,
         ),
         onTextLayout = { layout = it },
     )
