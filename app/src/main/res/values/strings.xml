@@ -9,6 +9,11 @@
     <string name="old_testament">Antigo Testamento</string>
     <string name="new_testament">Novo Testamento</string>
     <string name="chapter_number">Capítulo %1$d</string>
+    <string name="close_selection">Fechar seleção</string>
+    <string name="highlight_with">Grifar com %1$s</string>
+    <string name="copy">Copiar</string>
+    <string name="copied">Versículo copiado</string>
+    <string name="clear_highlight">Limpar grifo</string>
     <plurals name="chapters_count">
         <item quantity="one">%d capítulo</item>
         <item quantity="many">%d capítulos</item>

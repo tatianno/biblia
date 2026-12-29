@@ -68,7 +68,7 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
   - Ações de salvar, editar e excluir (com confirmação)
 
 ### Decisões de escopo antes de codar a UI
-- [ ] Grifo no MVP: **versículo inteiro** (mantendo `start_offset`/`end_offset` no banco para evoluir depois para trecho/palavra)
+- [x] Grifo no MVP: **versículo inteiro** (mantendo `start_offset`/`end_offset` no banco para evoluir depois para trecho/palavra)
 - [ ] Nota no MVP: vinculada a **um versículo ou intervalo contínuo** no mesmo capítulo
 
 ---
@@ -83,10 +83,10 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 - [x] Persistir e restaurar **último livro/capítulo lido**
 
 ### Marco 2 — Grifos
-- [ ] Seleção de versículo(s) no leitor
-- [ ] Bottom sheet / barra de ações com escolha de cor de grifo
-- [ ] Renderização dos grifos salvos diretamente no `AnnotatedString`
-- [ ] Remoção e troca de cor do grifo
+- [x] Seleção de versículo(s) no leitor
+- [x] Bottom sheet / barra de ações com escolha de cor de grifo
+- [x] Renderização dos grifos salvos diretamente no `AnnotatedString`
+- [x] Remoção e troca de cor do grifo
 
 ### Marco 3 — Anotações
 - [ ] Criar/editar/excluir anotação a partir de versículo(s) selecionado(s)

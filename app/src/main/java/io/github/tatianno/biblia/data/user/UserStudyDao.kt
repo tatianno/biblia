@@ -28,8 +28,8 @@ interface UserStudyDao {
     @Query("SELECT * FROM highlights WHERE color_hex = :colorHex ORDER BY updated_at DESC")
     fun observeHighlightsByColor(colorHex: String): Flow<List<HighlightEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertHighlight(highlight: HighlightEntity): Long
+    @Insert
+    suspend fun insertHighlights(highlights: List<HighlightEntity>)
 
     @Update
     suspend fun updateHighlight(highlight: HighlightEntity)
@@ -39,12 +39,23 @@ interface UserStudyDao {
         DELETE FROM highlights
         WHERE book_id = :bookId
           AND chapter = :chapter
-          AND verse = :verse
+          AND verse IN (:verses)
           AND start_offset IS NULL
           AND end_offset IS NULL
         """,
     )
-    suspend fun deleteVerseHighlight(bookId: Int, chapter: Int, verse: Int)
+    suspend fun deleteVerseHighlights(bookId: Int, chapter: Int, verses: Collection<Int>)
+
+    /** Troca os grifos de uma vez só, para nunca perder o antigo sem gravar o novo. */
+    @Transaction
+    suspend fun replaceVerseHighlights(
+        bookId: Int,
+        chapter: Int,
+        highlights: List<HighlightEntity>,
+    ) {
+        deleteVerseHighlights(bookId, chapter, highlights.map { it.verse })
+        insertHighlights(highlights)
+    }
 
     @Query("DELETE FROM highlights WHERE id = :id")
     suspend fun deleteHighlightById(id: Long)

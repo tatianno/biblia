@@ -13,14 +13,17 @@ import io.github.tatianno.biblia.data.bible.VerseEntity
 import io.github.tatianno.biblia.data.preferences.ReadingPreferences
 import io.github.tatianno.biblia.data.preferences.ReadingSettings
 import io.github.tatianno.biblia.data.repository.BibleRepository
+import io.github.tatianno.biblia.data.repository.UserStudyRepository
+import io.github.tatianno.biblia.ui.theme.HighlightColor
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -30,6 +33,8 @@ data class ReaderUiState(
     val verses: List<VerseEntity>,
     val previous: ChapterRef?,
     val next: ChapterRef?,
+    val translationName: String,
+    val highlights: Map<Int, HighlightColor>,
 )
 
 /**
@@ -39,6 +44,7 @@ data class ReaderUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReaderViewModel(
     private val bibleRepository: BibleRepository,
+    private val userStudyRepository: UserStudyRepository,
     private val readingPreferences: ReadingPreferences,
 ) : ViewModel() {
 
@@ -53,10 +59,10 @@ class ReaderViewModel(
         bibleRepository.observeBooks().filter { it.isNotEmpty() },
         location,
         ::Pair,
-    ).mapLatest { (books, location) ->
+    ).flatMapLatest { (books, location) ->
         val (translationId, bookId, chapter) = location
         val current = ChapterNavigation.resolve(books, bookId, chapter)
-        ReaderUiState(
+        val chapterState = ReaderUiState(
             books = books,
             current = current,
             verses = bibleRepository.getChapterVerses(
@@ -66,7 +72,19 @@ class ReaderViewModel(
             ),
             previous = ChapterNavigation.previous(books, current),
             next = ChapterNavigation.next(books, current),
+            translationName = bibleRepository.observeTranslations().first()
+                .firstOrNull { it.id == translationId }?.name.orEmpty(),
+            highlights = emptyMap(),
         )
+        // Texto e grifos saem juntos: um capítulo nunca aparece com os grifos de outro.
+        userStudyRepository.observeChapterHighlights(current.book.id, current.chapter)
+            .map { highlights ->
+                chapterState.copy(
+                    highlights = highlights.associate {
+                        it.verse to HighlightColor.fromHex(it.colorHex)
+                    },
+                )
+            }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun open(ref: ChapterRef) {
@@ -75,11 +93,27 @@ class ReaderViewModel(
         }
     }
 
+    fun highlight(ref: ChapterRef, verses: Set<Int>, color: HighlightColor) {
+        viewModelScope.launch {
+            userStudyRepository.setVerseHighlights(ref.book.id, ref.chapter, verses, color.hex)
+        }
+    }
+
+    fun clearHighlight(ref: ChapterRef, verses: Set<Int>) {
+        viewModelScope.launch {
+            userStudyRepository.clearVerseHighlights(ref.book.id, ref.chapter, verses)
+        }
+    }
+
     companion object {
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as BibleApplication).container
-                ReaderViewModel(container.bibleRepository, container.readingPreferences)
+                ReaderViewModel(
+                    container.bibleRepository,
+                    container.userStudyRepository,
+                    container.readingPreferences,
+                )
             }
         }
     }

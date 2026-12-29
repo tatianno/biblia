@@ -1,5 +1,6 @@
 package io.github.tatianno.biblia.ui.reader
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -7,14 +8,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -23,13 +28,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,8 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tatianno.biblia.R
 import io.github.tatianno.biblia.data.bible.ChapterRef
+import io.github.tatianno.biblia.ui.theme.HighlightColor
 
-private const val LINE_HEIGHT_FACTOR = 1.6f
 private val MaxTextWidth = 640.dp
 
 @Composable
@@ -53,16 +62,29 @@ fun ReaderScreen(
     fontSizeSp: Float,
     onChoosePassage: () -> Unit,
     onOpenChapter: (ChapterRef) -> Unit,
+    onHighlight: (ChapterRef, Set<Int>, HighlightColor) -> Unit,
+    onClearHighlight: (ChapterRef, Set<Int>) -> Unit,
 ) {
+    val current = state.current
+    val context = LocalContext.current
+    // Trocar de capítulo descarta a seleção; girar a tela, não.
+    var selection by rememberSaveable(current.book.id, current.chapter) {
+        mutableStateOf(emptySet<Int>())
+    }
+    var lastTapped by remember(current) { mutableStateOf<Int?>(null) }
+    BackHandler(enabled = selection.isNotEmpty()) { selection = emptySet() }
+
     Column(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
-            .safeDrawingPadding(),
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+            ),
     ) {
-        PassageSelector(state.current, onChoosePassage)
+        PassageSelector(current, onChoosePassage)
         // A chave faz cada capítulo começar do topo.
-        key(state.current.book.id, state.current.chapter) {
+        key(current.book.id, current.chapter) {
             Column(
                 Modifier
                     .weight(1f)
@@ -71,27 +93,52 @@ fun ReaderScreen(
                     .padding(horizontal = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ChapterHeading(state.current)
-                val numberColor = MaterialTheme.colorScheme.primary
-                val text = remember(state.verses, numberColor) {
-                    buildChapterText(state.verses, numberColor)
-                }
-                Text(
-                    text = text,
+                ChapterHeading(current)
+                ChapterBody(
+                    verses = state.verses,
+                    highlights = state.highlights,
+                    selection = selection,
+                    verseInView = lastTapped.takeIf { it in selection },
+                    fontSizeSp = fontSizeSp,
+                    onVerseClick = { verse ->
+                        lastTapped = verse
+                        selection = if (verse in selection) selection - verse else selection + verse
+                    },
                     modifier = Modifier
                         .widthIn(max = MaxTextWidth)
                         .fillMaxWidth()
-                        .padding(bottom = 32.dp)
-                        .testTag("chapter_text"),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = fontSizeSp.sp,
-                        lineHeight = (fontSizeSp * LINE_HEIGHT_FACTOR).sp,
-                    ),
+                        .padding(bottom = 32.dp),
                 )
             }
         }
-        ChapterFooter(state, onOpenChapter)
+        if (selection.isEmpty()) {
+            ChapterFooter(state, onOpenChapter)
+        } else {
+            VerseActions(
+                reference = formatReference(current, selection),
+                selectedColors = selection.map { state.highlights[it] }.toSet(),
+                onColorClick = { color ->
+                    onHighlight(current, selection, color)
+                    selection = emptySet()
+                },
+                onCopy = {
+                    copyVerses(
+                        context,
+                        formatVersesForCopy(
+                            current,
+                            state.verses.filter { it.verse in selection },
+                            state.translationName,
+                        ),
+                    )
+                    selection = emptySet()
+                },
+                onClear = {
+                    onClearHighlight(current, selection)
+                    selection = emptySet()
+                },
+                onClose = { selection = emptySet() },
+            )
+        }
     }
 }
 
@@ -178,6 +225,7 @@ private fun ChapterFooter(state: ReaderUiState, onOpenChapter: (ChapterRef) -> U
     Row(
         Modifier
             .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .heightIn(min = 56.dp)
             .padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,

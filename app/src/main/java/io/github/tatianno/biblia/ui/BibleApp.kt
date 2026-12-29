@@ -11,6 +11,7 @@ import io.github.tatianno.biblia.ui.reader.ReaderScreen
 import io.github.tatianno.biblia.ui.reader.ReaderUiState
 import io.github.tatianno.biblia.ui.selector.BooksScreen
 import io.github.tatianno.biblia.ui.selector.ChaptersScreen
+import io.github.tatianno.biblia.ui.theme.HighlightColor
 
 private object Routes {
     const val READER = "reader"
@@ -22,7 +23,13 @@ private object Routes {
 }
 
 @Composable
-fun BibleApp(state: ReaderUiState, fontSizeSp: Float, onOpenChapter: (ChapterRef) -> Unit) {
+fun BibleApp(
+    state: ReaderUiState,
+    fontSizeSp: Float,
+    onOpenChapter: (ChapterRef) -> Unit,
+    onHighlight: (ChapterRef, Set<Int>, HighlightColor) -> Unit,
+    onClearHighlight: (ChapterRef, Set<Int>) -> Unit,
+) {
     val navController = rememberNavController()
 
     fun openFromSelector(ref: ChapterRef) {
@@ -39,6 +46,8 @@ fun BibleApp(state: ReaderUiState, fontSizeSp: Float, onOpenChapter: (ChapterRef
                     navController.navigate(Routes.BOOKS) { launchSingleTop = true }
                 },
                 onOpenChapter = onOpenChapter,
+                onHighlight = onHighlight,
+                onClearHighlight = onClearHighlight,
             )
         }
         composable(Routes.BOOKS) {

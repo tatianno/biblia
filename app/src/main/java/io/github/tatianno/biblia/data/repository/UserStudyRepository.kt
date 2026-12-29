@@ -18,32 +18,31 @@ class UserStudyRepository(private val userStudyDao: UserStudyDao) {
     fun observeHighlightsByColor(colorHex: String): Flow<List<HighlightEntity>> =
         userStudyDao.observeHighlightsByColor(colorHex)
 
-    suspend fun setVerseHighlight(
+    suspend fun setVerseHighlights(
         bookId: Int,
         chapter: Int,
-        verse: Int,
+        verses: Collection<Int>,
         colorHex: String,
-        translationId: String? = null,
     ) {
         val now = System.currentTimeMillis()
-        userStudyDao.deleteVerseHighlight(bookId, chapter, verse)
-        userStudyDao.insertHighlight(
-            HighlightEntity(
-                bookId = bookId,
-                chapter = chapter,
-                verse = verse,
-                translationId = translationId,
-                startOffset = null,
-                endOffset = null,
-                colorHex = colorHex,
-                createdAt = now,
-                updatedAt = now,
-            ),
+        userStudyDao.replaceVerseHighlights(
+            bookId,
+            chapter,
+            verses.map { verse ->
+                HighlightEntity(
+                    bookId = bookId,
+                    chapter = chapter,
+                    verse = verse,
+                    colorHex = colorHex,
+                    createdAt = now,
+                    updatedAt = now,
+                )
+            },
         )
     }
 
-    suspend fun clearVerseHighlight(bookId: Int, chapter: Int, verse: Int) {
-        userStudyDao.deleteVerseHighlight(bookId, chapter, verse)
+    suspend fun clearVerseHighlights(bookId: Int, chapter: Int, verses: Collection<Int>) {
+        userStudyDao.deleteVerseHighlights(bookId, chapter, verses)
     }
 
     suspend fun deleteHighlightById(id: Long) {
