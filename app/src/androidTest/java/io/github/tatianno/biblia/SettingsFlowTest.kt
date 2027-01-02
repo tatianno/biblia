@@ -4,6 +4,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -88,13 +89,18 @@ class SettingsFlowTest {
     }
 
     @Test
-    fun aboutCreditsTheTranslation() {
+    fun aboutShowsTheProjectAndCreditsTheTranslation() {
         compose.waitForText("Judas, servo")
         compose.onNodeWithContentDescription("Ajustes de leitura").performClick()
         compose.waitForText("Sobre o aplicativo")
         compose.onNodeWithText("Sobre o aplicativo").performScrollTo().performClick()
         compose.waitForText("Copyright © Diego Santos, Mario Sérgio e Marco Teles")
         compose.onNodeWithText("Licença Creative Commons Atribuição 3.0 Brasil").assertExists()
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        compose.onNodeWithText("Versão $version").assertExists()
+        compose.onNodeWithText("github.com/tatianno/biblia").assertExists()
+        compose.onNodeWithText("Abrir").assertHasClickAction()
+        compose.onNodeWithText("Escrever").assertHasClickAction()
         compose.onNodeWithContentDescription("Voltar").performClick()
         compose.waitForText("Judas, servo")
     }

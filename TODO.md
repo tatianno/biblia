@@ -101,7 +101,7 @@ Plano de desenvolvimento do aplicativo offline de leitura e estudo bíblico em *
 ### Marco 5 — Conforto de leitura e acabamento
 - [x] Controle de **tamanho de fonte**, **espaço entre linhas** e **tema** (Claro / Escuro / Sépia)
 - [x] Capa de abertura e ícone em corino preto e dourado
-- [x] Tela **Sobre** com o crédito da Bíblia Livre
+- [x] Tela **Sobre** com a versão, o repositório, o contato e o crédito da Bíblia Livre
 - [ ] Revisão de acessibilidade (contraste, `contentDescription`, suporte à fonte do sistema)
 - [x] Testes unitários (repositório, sanitização FTS4, formatação de referências)
 - [ ] Testes em dispositivo real / emulador (rotação de tela, app em segundo plano, performance em capítulos longos como Salmos 119)

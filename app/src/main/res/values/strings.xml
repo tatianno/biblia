@@ -74,8 +74,12 @@
     <string name="about_text_files">Arquivos obtidos do projeto damarals/biblias</string>
     <string name="about_data_title">Seus dados</string>
     <string name="about_data">O aplicativo não pede permissões e não acessa a internet. Grifos e anotações ficam no aparelho e podem entrar no backup automático do Android, se ele estiver ativado. Em Meus estudos, você também pode salvar uma cópia em arquivo.</string>
-    <string name="about_code_title">Código</string>
-    <string name="about_code">Código do aplicativo no GitHub</string>
+    <string name="about_repository">Repositório</string>
+    <string name="about_open">Abrir</string>
+    <string name="about_contact">Contato</string>
+    <string name="about_issues">Issues no GitHub</string>
+    <string name="about_write">Escrever</string>
+    <string name="about_cannot_open">Nenhum aplicativo deste aparelho abre %1$s</string>
     <string name="backup">Backup</string>
     <string name="backup_export_title">Exportar</string>
     <string name="backup_export_text">Salva todos os grifos e anotações em um arquivo. Para não perdê-lo com o aparelho, guarde uma cópia em outro lugar, como o Google Drive ou o computador.</string>

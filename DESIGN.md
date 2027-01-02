@@ -57,3 +57,4 @@ Tons pensados como marca-texto para folha fina — boa legibilidade sem agredir 
 3. **Meus Estudos:** abas **Grifos** (filtro por cor) e **Anotações**, tocando abre direto a passagem no leitor.
 4. **Busca:** campo minimalista usando FTS4 (sem acentos), lista de resultados com referência em dourado e trecho abaixo.
 5. **Ajustes rápidos (Modal Bottom Sheet):** seletor visual **Claro | Sépia | Escuro**, controle de **tamanho da fonte (`A− / A+`)** e espaçamento.
+6. **Sobre:** cartão com ícone, versão, repositório e contato, no formato do AmpSim; abaixo, os créditos do texto e da fonte.
